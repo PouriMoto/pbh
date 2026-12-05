@@ -32,9 +32,11 @@ src/config/admin-auth.json
 # مستندات و لاگ نشست‌ها فقط روی کامپیوتر شما می‌مانند
 /docs/
 
+
 # ساخته‌شده با `npm run tokens`؛ فقط برای dev و build، ثبت نمی‌شود
 public/brand/
 .env.local
+
 
 # Agent: نسخهٔ اصلی پیش‌نویس‌ها و پیشنهادهای موقت (فقط روی کامپیوتر شما)
 .agent/
