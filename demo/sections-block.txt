@@ -1,0 +1,22 @@
+  // demo:start (نمونهٔ آزمایشی؛ «npm run demo:off» این بلوک را برمی‌دارد)
+  {
+    slug: 'demo-page',
+    title: 'صفحهٔ نمونه',
+    summary: 'نمونهٔ یک بخش تازه که با MDX ساخته شده.',
+    description: 'صفحهٔ نمونه برای دیدن سازوکار افزودن بخش تازه: ورودی sections.ts و فایل MDX.',
+    icon: 'tabler:file-text',
+    status: 'live',
+    nav: 'more',
+    home: false,
+  },
+  {
+    slug: 'demo-market',
+    title: 'تحلیل بازار (نمونهٔ فرضی)',
+    summary: 'نمایش ظاهری یک نمودار پنج‌نقطه‌ای با داده‌های ساختگی.',
+    description: 'نمونهٔ ظاهری بخش تحلیل بازار با نمودار پنج‌نقطه‌ای فرضی؛ داده‌ها ساختگی‌اند و توصیهٔ سرمایه‌گذاری نیستند.',
+    icon: 'tabler:chart-candle',
+    status: 'live',
+    nav: 'more',
+    home: true,
+  },
+  // demo:end

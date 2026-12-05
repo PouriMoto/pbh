@@ -1,0 +1,36 @@
+---
+import PageLayout from '~/layouts/PageLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import RoadmapView from '~/components/graph/RoadmapView.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { breadcrumbSchema } from '~/lib/jsonld';
+import { assertRoadmaps, loadContentIndex } from '~/lib/graph/load';
+import { walk } from '~/lib/graph/schema';
+import { getPermalink } from '~/lib/permalinks';
+
+export async function getStaticPaths() {
+  const { published } = assertRoadmaps();
+  return published.map((r) => ({ params: { slug: r.slug }, props: { slug: r.slug, rm: r.rm } }));
+}
+const { slug, rm } = Astro.props;
+const { articles, projects, ctx } = loadContentIndex();
+const articleMap = new Map(articles.map((a) => [a.slug, a]));
+const projectMap = new Map(projects.map((p) => [p.slug, p]));
+const site = String(Astro.site ?? '').replace(/\/$/, '');
+const list = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: rm.title,
+  inLanguage: 'fa',
+  itemListElement: [...walk(rm.nodes)].map(({ node }, i) => ({ '@type': 'ListItem', position: i + 1, name: node.title, url: `${site}/roadmaps/${slug}/${node.id}/` })),
+};
+const metadata = { title: rm.title, description: rm.summary };
+---
+
+<PageLayout metadata={metadata}>
+  <StructuredData slot="head" schema={[breadcrumbSchema([{ name: 'خانه', path: '/' }, { name: 'مسیرهای یادگیری', path: '/roadmaps/' }, { name: rm.title, path: `/roadmaps/${slug}/` }]), list]} />
+  <PageHeader title={rm.title} summary={rm.summary} icon={rm.icon ?? 'tabler:route'} crumbs={[{ text: 'خانه', href: getPermalink('/') }, { text: 'مسیرهای یادگیری', href: getPermalink('/roadmaps/') }, { text: rm.title }]} />
+  <div class="mx-auto max-w-5xl px-4 pb-16 sm:px-6 md:pb-24">
+    <RoadmapView slug={slug} rm={rm} ctx={ctx} articles={articleMap} projects={projectMap} />
+  </div>
+</PageLayout>

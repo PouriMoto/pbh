@@ -1,0 +1,45 @@
+/* pbh design tokens v1.2.0 — تولیدشده از src/config/tokens.json؛ دستی ویرایش نکنید. */
+:root {
+  --pbh-bg: #FFF9ED;
+  --pbh-surface: #FFFFFF;
+  --pbh-text: #20252B;
+  --pbh-muted: #62676F;
+  --pbh-brand: #0B7A75;
+  --pbh-on-brand: #FFFFFF;
+  --pbh-tint: #D9F6F2;
+  --pbh-accent: #E7B85C;
+  --pbh-on-accent: #20252B;
+  --pbh-border: #E9E2D5;
+  --pbh-callout-summary-bg: #FFF1CC;
+  --pbh-callout-summary-fg: #7A4B00;
+  --pbh-callout-info-bg: #E4F1FB;
+  --pbh-callout-info-fg: #0B5B8E;
+  --pbh-callout-warning-bg: #FDE9E5;
+  --pbh-callout-warning-fg: #A3261A;
+  --pbh-callout-code-bg: #EEE9FC;
+  --pbh-callout-code-fg: #5532A8;
+  --pbh-logo-yellow: #FED425;
+  --pbh-logo-black: #0A0A0A;
+  color-scheme: light;
+}
+.dark {
+  --pbh-bg: #0A0A0A;
+  --pbh-surface: #161718;
+  --pbh-text: #EFEBE3;
+  --pbh-muted: #A9ADB3;
+  --pbh-brand: #40E0D0;
+  --pbh-on-brand: #0A0A0A;
+  --pbh-tint: #0F2F2C;
+  --pbh-accent: #E7B85C;
+  --pbh-on-accent: #20252B;
+  --pbh-border: #2C2E32;
+  --pbh-callout-summary-bg: #2B2410;
+  --pbh-callout-summary-fg: #F4CF6B;
+  --pbh-callout-info-bg: #0E2536;
+  --pbh-callout-info-fg: #86C9F5;
+  --pbh-callout-warning-bg: #341715;
+  --pbh-callout-warning-fg: #FFA595;
+  --pbh-callout-code-bg: #251D3C;
+  --pbh-callout-code-fg: #BFA9FF;
+  color-scheme: dark;
+}

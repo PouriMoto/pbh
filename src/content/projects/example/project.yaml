@@ -1,0 +1,16 @@
+# نمونهٔ الگو برای پروژه. با published: false ساخته و منتشر نمی‌شود.
+# برای پروژهٔ تازه: از ادمین (/admin/) «افزودن پروژه» را بزنید یا این فایل را کپی و ویرایش کنید.
+# فایل‌های اجرایی پروژه در پوشهٔ play/ کنار همین فایل می‌روند (آدرس عمومی /play/<slug>/).
+title: "نمونهٔ پروژه"
+summary: "این فقط یک الگوست و منتشر نمی‌شود؛ مشخصات یک پروژه را نشان می‌دهد."
+kind: game          # game | tool | simulation | prototype | other
+stage: prototype    # ready | beta | prototype
+tags: ["نمونه"]
+date: 2026-10-24
+embed:
+  type: none        # local (فایل‌ها در play/ کنار این فایل) | external (آدرس سایت دیگر) | none
+  height: 640
+links: []
+showInPortfolio: true
+featured: false
+published: false

@@ -1,0 +1,14 @@
+---
+// نشانی ایمیل به‌صورت نهاد HTML (بدون JS) تا خزنده‌های ساده آن را نخوانند.
+import { entities } from '~/config/site';
+
+export interface Props {
+  address: string;
+  class?: string;
+}
+const { address, class: className = '' } = Astro.props;
+const enc = entities(address);
+const html = `<a href="mailto:${enc}" class="${className}" dir="ltr">${enc}</a>`;
+---
+
+<Fragment set:html={html} />

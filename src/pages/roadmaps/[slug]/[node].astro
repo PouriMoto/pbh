@@ -1,0 +1,69 @@
+---
+import { Icon } from 'astro-icon/components';
+import PageLayout from '~/layouts/PageLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import NodeContent from '~/components/graph/NodeContent.astro';
+import StatusBadge from '~/components/graph/StatusBadge.astro';
+import Button from '~/components/ui/Button.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { breadcrumbSchema } from '~/lib/jsonld';
+import { assertRoadmaps, loadContentIndex } from '~/lib/graph/load';
+import { walk, deriveStatus, nodeIndexable, type RmNode } from '~/lib/graph/schema';
+import { getPermalink } from '~/lib/permalinks';
+
+export async function getStaticPaths() {
+  const { published } = assertRoadmaps();
+  const out: any[] = [];
+  for (const r of published) {
+    const flat = [...walk(r.rm.nodes)];
+    flat.forEach((f, i) => out.push({ params: { slug: r.slug, node: f.node.id }, props: { slug: r.slug, rm: r.rm, node: f.node, parent: f.parent ?? null, prev: flat[i - 1]?.node ?? null, next: flat[i + 1]?.node ?? null } }));
+  }
+  return out;
+}
+const { slug, rm, node, parent, prev, next } = Astro.props as { slug: string; rm: any; node: RmNode; parent: RmNode | null; prev: RmNode | null; next: RmNode | null };
+const { articles, projects, ctx } = loadContentIndex();
+const articleMap = new Map(articles.map((a) => [a.slug, a]));
+const projectMap = new Map(projects.map((p) => [p.slug, p]));
+const st = deriveStatus(node, ctx);
+const indexable = nodeIndexable(node, ctx);
+const url = (id: string) => getPermalink(`/roadmaps/${slug}/${id}/`);
+const crumbs = [
+  { text: 'خانه', href: getPermalink('/') },
+  { text: 'مسیرهای یادگیری', href: getPermalink('/roadmaps/') },
+  { text: rm.title, href: getPermalink(`/roadmaps/${slug}/`) },
+  ...(parent ? [{ text: parent.title, href: url(parent.id) }] : []),
+  { text: node.title },
+];
+const metadata = {
+  title: `${node.title} | ${rm.title}`,
+  description: node.summary ?? rm.summary,
+  ignoreTitleTemplate: false,
+  ...(indexable ? {} : { robots: { index: false, follow: true } }),
+};
+---
+
+<PageLayout metadata={metadata}>
+  <StructuredData slot="head" schema={breadcrumbSchema([{ name: 'خانه', path: '/' }, { name: 'مسیرهای یادگیری', path: '/roadmaps/' }, { name: rm.title, path: `/roadmaps/${slug}/` }, { name: node.title, path: `/roadmaps/${slug}/${node.id}/` }])} />
+  <PageHeader title={node.title} icon={node.icon ?? 'tabler:route'} crumbs={crumbs} />
+  <div class="mx-auto max-w-3xl px-4 pb-16 sm:px-6 md:pb-24">
+    <div class="mb-4"><StatusBadge status={st} /></div>
+    <NodeContent node={node} ctx={ctx} articles={articleMap} projects={projectMap} headingLevel={2} />
+    {
+      (node.children ?? []).length > 0 && (
+        <>
+          <h2 class="mt-8 mb-3 text-xl font-bold text-heading">زیرموضوع‌ها</h2>
+          <ul class="space-y-2">
+            {node.children!.map((c) => (
+              <li><a href={url(c.id)} class="inline-flex items-center gap-2 text-primary underline underline-offset-4"><Icon name="tabler:corner-down-left" class="size-4" aria-hidden="true" />{c.title}</a></li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+    <nav class="mt-10 flex flex-wrap justify-between gap-3 border-t border-line pt-6" aria-label="موضوع قبلی و بعدی">
+      {prev ? <Button variant="secondary" text={prev.title} icon="tabler:arrow-right" href={url(prev.id)} /> : <span />}
+      <Button variant="tertiary" text="بازگشت به نقشه" icon="tabler:route" href={`${getPermalink(`/roadmaps/${slug}/`)}#${node.id}`} />
+      {next ? <Button variant="primary" text={next.title} icon="tabler:arrow-left" href={url(next.id)} /> : <span />}
+    </nav>
+  </div>
+</PageLayout>

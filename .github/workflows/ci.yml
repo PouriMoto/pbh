@@ -1,0 +1,33 @@
+# بررسی خودکار پیش از انتشار: نوع‌ها + همهٔ آزمون‌ها (واحد، سایت، ادمین، گراف، ذخیرهٔ مستقیم).
+# روی هر pull request و هر push به شاخه‌ای جز main (روی main خود انتشار اجرا می‌شود) و دستی.
+# (این فایل هنوز روی GitHub اجرا نشده است؛ اگر اولین اجرا خطا داد، متن خطا را بدهید.)
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Chromium هم‌نسخهٔ Playwright پین‌شده (1.56.0) برای تست‌های مرورگری
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - run: npm run test

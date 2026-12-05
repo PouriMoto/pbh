@@ -1,0 +1,572 @@
+@import 'tailwindcss';
+
+@plugin "@tailwindcss/typography";
+
+/* توکن‌های برند (تولیدشده از src/config/tokens.json با `npm run tokens`) */
+@import '../../styles/tokens.css';
+
+@variant dark (&:where(.dark, .dark *));
+
+/* ───────── فونت‌های خودمیزبان (public/fonts) ───────── */
+@font-face {
+  font-family: 'Vazir';
+  src: url('/fonts/vazir-300.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazir';
+  src: url('/fonts/vazir-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazir';
+  src: url('/fonts/vazir-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazir';
+  src: url('/fonts/vazir-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fanavari';
+  src: url('/fonts/fanavari-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IRDast Nevis';
+  src: url('/fonts/irdastnevis-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* نگاشت توکن‌های pbh به متغیرهای قالب */
+:root {
+  --border-w: 1px;
+  --aw-color-primary: var(--pbh-brand);
+  --aw-color-secondary: color-mix(in srgb, var(--pbh-brand) 82%, var(--pbh-text));
+  --aw-color-accent: var(--pbh-brand);
+  --aw-color-text-heading: var(--pbh-text);
+  --aw-color-text-default: var(--pbh-text);
+  --aw-color-text-muted: var(--pbh-muted);
+  --aw-color-bg-page: var(--pbh-bg);
+  --aw-color-bg-page-dark: var(--pbh-bg);
+}
+
+@theme {
+  --color-primary: var(--aw-color-primary);
+  --color-secondary: var(--aw-color-secondary);
+  --color-accent: var(--aw-color-accent);
+  --color-heading: var(--aw-color-text-heading);
+  --color-default: var(--aw-color-text-default);
+  --color-muted: var(--aw-color-text-muted);
+  --color-link: var(--aw-color-link, var(--aw-color-primary));
+  --color-surface: var(--pbh-surface);
+  --color-line: var(--pbh-border);
+  --color-tint: var(--pbh-tint);
+  --color-on-primary: var(--pbh-on-brand);
+  /* طلایی فقط برای پس‌زمینه (روی آن متن --pbh-on-accent) */
+  --color-gold: var(--pbh-accent);
+  --color-on-gold: var(--pbh-on-accent);
+
+  /* خاکستری‌ها و slate هم‌خانوادهٔ پالت برند (قالب این رنگ‌ها را در جفت‌های dark: به کار می‌برد) */
+  --color-gray-50: #fbf6ea;
+  --color-gray-100: #f4eddd;
+  --color-gray-200: #e9e2d5;
+  --color-gray-300: #d9d1c1;
+  --color-gray-400: #a9adb3;
+  --color-gray-500: #7b7f86;
+  --color-gray-600: #62676f;
+  --color-gray-700: #4b5057;
+  --color-gray-800: #343a41;
+  --color-gray-900: #20252b;
+  --color-gray-950: #14171b;
+  --color-slate-50: #f2f3f5;
+  --color-slate-100: #e3e5e8;
+  --color-slate-200: #cdd0d5;
+  --color-slate-300: #b6bac1;
+  --color-slate-400: #a9adb3;
+  --color-slate-500: #7c8189;
+  --color-slate-600: #52565d;
+  --color-slate-700: #34373c;
+  --color-slate-800: #232528;
+  --color-slate-900: #161718;
+  --color-slate-950: #0a0a0a;
+
+  /* توکن‌های معنایی شکل (نشست ۵: هر تم فقط این‌ها را عوض می‌کند) */
+  --radius-card: 1rem;
+  --radius-card-lg: 1.5rem;
+  --radius-tile: 0.75rem;
+  --radius-control: 9999px;
+  --shadow-card: 0 1px 2px rgb(32 37 43 / 6%);
+  --shadow-pop: 0 8px 28px rgb(32 37 43 / 12%);
+
+  --font-sans: 'Vazir', 'Vazirmatn', 'Tahoma', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Vazir', 'Tahoma', ui-serif, serif;
+  --font-heading: 'Vazir', 'Tahoma', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fanavari', 'Vazir', 'Tahoma', sans-serif;
+  --font-hand: 'IRDast Nevis', 'Vazir', 'Tahoma', cursive;
+}
+
+@utility bg-page {
+  background-color: var(--aw-color-bg-page);
+}
+
+@utility text-page {
+  color: var(--aw-color-text-default);
+}
+
+@utility text-muted {
+  color: var(--aw-color-text-muted);
+}
+
+/* ───────── دکمه‌ها ───────── */
+@utility border-card {
+  border-style: solid;
+  border-width: var(--border-w);
+  border-color: var(--pbh-border);
+}
+
+@utility field {
+  @apply w-full rounded-tile border-card bg-surface px-3 py-2 text-default placeholder:text-muted;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-control border-card bg-transparent px-6 py-3 text-center text-base font-medium leading-snug text-default transition duration-200 ease-in hover:border-primary hover:bg-surface md:px-8 cursor-pointer;
+}
+
+@utility btn-primary {
+  @apply btn border-primary bg-primary font-semibold text-on-primary hover:border-secondary hover:bg-secondary hover:text-on-primary;
+}
+
+@utility btn-secondary {
+  @apply btn bg-surface;
+}
+
+@utility btn-tertiary {
+  @apply btn border-transparent shadow-none text-muted hover:bg-transparent hover:text-default;
+}
+
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--pbh-brand);
+  outline-offset: 3px;
+  border-radius: 0.375rem;
+}
+
+/* ───────── پایه ───────── */
+html {
+  font-size: 106.25%; /* Vazir کوچک‌تر از Latin به نظر می‌رسد */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  line-height: 1.85;
+  font-feature-settings: 'kern', 'liga';
+}
+
+/* حروف فارسی نباید فاصلهٔ منفی بگیرند (پیوستگی حروف می‌شکند) */
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+::selection {
+  background-color: var(--pbh-accent);
+  color: var(--pbh-on-accent);
+}
+
+/* ───────── هدر ───────── */
+#header.scroll > div:first-child {
+  @apply bg-page lg:backdrop-blur-md;
+  box-shadow: 0 0.375rem 1.5rem 0 rgb(32 37 43 / 8%);
+}
+@media (width >= 64rem) {
+  #header.scroll > div:first-child {
+    background-color: color-mix(in srgb, var(--aw-color-bg-page) 90%, transparent);
+  }
+}
+.dark #header.scroll > div:first-child,
+#header.scroll.dark > div:first-child {
+  @apply border-b border-line;
+  box-shadow: none;
+}
+
+#header.expanded nav {
+  position: fixed;
+  top: 70px;
+  inset-inline: 0;
+  bottom: 70px !important;
+  padding: 0 5px;
+}
+
+.dropdown:focus .dropdown-menu,
+.dropdown:focus-within .dropdown-menu,
+.dropdown:hover .dropdown-menu {
+  display: block;
+}
+
+[astro-icon].icon-light > * {
+  stroke-width: 1.2;
+}
+
+[astro-icon].icon-bold > * {
+  stroke-width: 2.4;
+}
+
+#header nav .aw-link-active {
+  @apply text-link;
+}
+
+/* ───────── محتوای نوشتاری (prose) ───────── */
+.prose {
+  --tw-prose-body: var(--pbh-text);
+  --tw-prose-headings: var(--pbh-text);
+  --tw-prose-lead: var(--pbh-muted);
+  --tw-prose-links: var(--pbh-brand);
+  --tw-prose-bold: var(--pbh-text);
+  --tw-prose-counters: var(--pbh-muted);
+  --tw-prose-bullets: var(--pbh-muted);
+  --tw-prose-hr: var(--pbh-border);
+  --tw-prose-quotes: var(--pbh-text);
+  --tw-prose-quote-borders: var(--pbh-accent);
+  --tw-prose-captions: var(--pbh-muted);
+  --tw-prose-code: var(--pbh-text);
+  --tw-prose-pre-code: var(--pbh-text);
+  --tw-prose-pre-bg: var(--pbh-surface);
+  --tw-prose-th-borders: var(--pbh-border);
+  --tw-prose-td-borders: var(--pbh-border);
+  line-height: 2;
+}
+.prose :where(code):not(:where(pre *)) {
+  background-color: color-mix(in oklab, var(--pbh-text) 8%, transparent);
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.375rem;
+  font-weight: 500;
+}
+.prose :where(code):not(:where(pre *))::before,
+.prose :where(code):not(:where(pre *))::after {
+  content: none;
+}
+.prose :where(pre.astro-code) {
+  border: 1px solid var(--pbh-border);
+  direction: ltr;
+  text-align: left;
+}
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+/* کد و آدرس‌ها همیشه چپ‌به‌راست */
+code,
+kbd,
+samp {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ───────── مسیرهای یادگیری و نقشهٔ ارتباط‌ها ───────── */
+.rm-viewport {
+  position: relative;
+  overflow-x: auto;
+  border-radius: var(--radius-card);
+  border: var(--border-w) solid var(--pbh-border);
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--pbh-brand) 14%, transparent) 1px, transparent 0) 0 0 / 24px 24px,
+    var(--pbh-surface);
+}
+.rm-sizer {
+  position: relative;
+  margin-inline: auto;
+}
+.rm-canvas {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0; /* در RTL یعنی راست */
+  transform-origin: top left;
+}
+[dir='rtl'] .rm-canvas {
+  transform-origin: top right;
+}
+.rm-edges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rm-edge {
+  fill: none;
+  stroke: var(--pbh-brand);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.rm-edge[data-kind='optional'] {
+  stroke-width: 2;
+  stroke-dasharray: 7 7;
+  opacity: 0.85;
+}
+.rm-edge[data-kind='alt'] {
+  stroke-width: 2;
+  stroke-dasharray: 1 8;
+}
+.rm-node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-tile);
+  border: var(--border-w) solid var(--pbh-border);
+  background: var(--pbh-surface);
+  color: var(--pbh-text);
+  text-decoration: none;
+  line-height: 1.45;
+  font-size: 0.95rem;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.rm-node:hover,
+.rm-node:focus-visible {
+  border-color: var(--pbh-brand);
+  box-shadow: var(--shadow-pop);
+  transform: translateY(-1px);
+}
+.rm-node[data-level='0'] {
+  justify-content: center;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.rm-node[data-status='published'] {
+  background: var(--pbh-tint);
+  border-color: var(--pbh-brand);
+}
+.rm-node[data-status='writing'] {
+  border-color: var(--pbh-accent);
+  box-shadow: inset 0 -4px 0 var(--pbh-accent), var(--shadow-card);
+}
+.rm-node[data-status='planned'] {
+  border-style: dashed;
+  background: transparent;
+  color: var(--pbh-muted);
+  box-shadow: none;
+}
+.rm-node[data-progress='done']::after,
+.rm-item[data-progress='done'] > a::after {
+  content: '✓';
+  margin-inline-start: auto;
+  color: var(--pbh-on-brand);
+  background: var(--pbh-brand);
+  border-radius: 9999px;
+  width: 1.25rem;
+  height: 1.25rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  text-align: center;
+  flex: none;
+}
+.rm-node[data-progress='learning'] {
+  outline: 2px solid var(--pbh-accent);
+  outline-offset: 1px;
+}
+.rm-node[data-progress='skip'],
+.rm-item[data-progress='skip'] > a {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.rm-outline ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.rm-outline ol ol {
+  margin-inline-start: 1.25rem;
+  border-inline-start: 2px solid var(--pbh-border);
+  padding-inline-start: 0.75rem;
+}
+.rm-item > a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-tile);
+  border: var(--border-w) solid var(--pbh-border);
+  background: var(--pbh-surface);
+  margin-block: 0.4rem;
+  text-decoration: none;
+  color: var(--pbh-text);
+}
+.rm-item[data-status='published'] > a {
+  background: var(--pbh-tint);
+  border-color: var(--pbh-brand);
+}
+.rm-item[data-status='writing'] > a {
+  border-color: var(--pbh-accent);
+}
+.rm-item[data-status='planned'] > a {
+  border-style: dashed;
+  color: var(--pbh-muted);
+}
+.rm-drawer {
+  position: fixed;
+  z-index: 60;
+  background: var(--pbh-surface);
+  color: var(--pbh-text);
+  border: var(--border-w) solid var(--pbh-border);
+  box-shadow: var(--shadow-pop);
+  overflow-y: auto;
+  inset-inline: 0;
+  bottom: 0;
+  max-height: 80vh;
+  border-radius: var(--radius-card-lg) var(--radius-card-lg) 0 0;
+  padding: 1.25rem;
+}
+@media (min-width: 768px) {
+  .rm-drawer {
+    inset-block: 0;
+    inset-inline-end: 0;
+    inset-inline-start: auto;
+    bottom: 0;
+    width: 24rem;
+    max-height: none;
+    border-radius: var(--radius-card-lg) 0 0 var(--radius-card-lg);
+  }
+  [dir='rtl'] .rm-drawer {
+    border-radius: 0 var(--radius-card-lg) var(--radius-card-lg) 0;
+  }
+}
+.rm-drawer[hidden] {
+  display: none;
+}
+.rm-map-only,
+.rm-outline-only {
+  display: none;
+}
+.rm-root[data-view='map'] .rm-map-only {
+  display: block;
+}
+.rm-root[data-view='outline'] .rm-outline-only {
+  display: block;
+}
+@media (max-width: 767px) {
+  .rm-root .rm-map-only {
+    display: none !important;
+  }
+  .rm-root .rm-outline-only {
+    display: block !important;
+  }
+  .rm-root .rm-view-toggle,
+  .rm-root .rm-zoom {
+    display: none !important;
+  }
+}
+.net-link {
+  stroke: var(--pbh-muted);
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+}
+.net-node circle {
+  stroke: var(--pbh-brand);
+  stroke-width: 1.5;
+}
+.net-node text {
+  font-size: 12px;
+  fill: var(--pbh-text);
+  paint-order: stroke;
+  stroke: var(--pbh-surface);
+  stroke-width: 4px;
+}
+.net-svg.has-focus .net-link:not(.on) {
+  stroke-opacity: 0.08;
+}
+.net-svg.has-focus .net-node:not(.on) {
+  opacity: 0.2;
+}
+.net-svg .net-link.on {
+  stroke: var(--pbh-brand);
+  stroke-opacity: 0.9;
+  stroke-width: 2.5;
+}
+
+/* ───────── جعبه‌های راهنمای مقاله (callout): خلاصه، نکته، هشدار، کد ─────────
+   رنگ‌ها از توکن‌های src/config/tokens.json (جفت‌رنگ‌ها AA هستند؛ حالت روشن و تیره خودکار). */
+.callout {
+  --c-bg: var(--pbh-callout-info-bg);
+  --c-fg: var(--pbh-callout-info-fg);
+  margin-block: 1.75rem;
+  padding: 1rem 1.25rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--c-fg) 30%, transparent);
+  border-inline-start: 6px solid var(--c-fg);
+  border-radius: 14px;
+  background: var(--c-bg);
+  color: var(--pbh-text);
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.callout-summary {
+  --c-bg: var(--pbh-callout-summary-bg);
+  --c-fg: var(--pbh-callout-summary-fg);
+  border-inline-start-width: 8px;
+  font-size: 1.04em;
+}
+.callout-info { --c-bg: var(--pbh-callout-info-bg); --c-fg: var(--pbh-callout-info-fg); }
+.callout-warning { --c-bg: var(--pbh-callout-warning-bg); --c-fg: var(--pbh-callout-warning-fg); }
+.callout-code { --c-bg: var(--pbh-callout-code-bg); --c-fg: var(--pbh-callout-code-fg); }
+.callout-summary { --c-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 5h8'/%3E%3Cpath d='M13 9h5'/%3E%3Cpath d='M13 15h8'/%3E%3Cpath d='M13 19h5'/%3E%3Cpath d='M3 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z'/%3E%3Cpath d='M3 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z'/%3E%3C/svg%3E"); }
+.callout-info { --c-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0'/%3E%3Cpath d='M12 9h.01'/%3E%3Cpath d='M11 12h1v4h1'/%3E%3C/svg%3E"); }
+.callout-warning { --c-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E"); }
+.callout-code { --c-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 8l-4 4l4 4'/%3E%3Cpath d='M17 8l4 4l-4 4'/%3E%3Cpath d='M14 4l-4 16'/%3E%3C/svg%3E"); }
+.callout > .callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+  color: var(--c-fg);
+}
+.callout > .callout-title::before {
+  content: '';
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  background-color: currentColor;
+  -webkit-mask: var(--c-icon) center / contain no-repeat;
+  mask: var(--c-icon) center / contain no-repeat;
+}
+.callout > :last-child { margin-bottom: 0; }
+.callout > :nth-child(2) { margin-top: 0; }
+.callout p, .callout li, .callout strong, .callout em { color: var(--pbh-text); }
+.callout a { color: var(--c-fg); text-decoration: underline; text-underline-offset: 3px; }
+.callout :where(ul, ol) { margin-block: 0.4rem; padding-inline-start: 1.5rem; }
+.callout :where(li) { margin-block: 0.15rem; padding-inline-start: 0.25rem; }
+.callout :where(li > p) { margin-block: 0; }
+.callout :where(pre) { margin-block: 0.6rem 0; max-width: 100%; overflow-x: auto; direction: ltr; text-align: left; }
+.callout :where(code):not(:where(pre *)) { background-color: color-mix(in oklab, var(--c-fg) 14%, transparent); }
+@media print {
+  .callout { break-inside: avoid; }
+}

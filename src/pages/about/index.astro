@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import PageLayout from '~/layouts/PageLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import Button from '~/components/ui/Button.astro';
+import { breadcrumbSchema } from '~/lib/jsonld';
+import { bySlug } from '~/config/sections';
+import { person, education } from '~/config/site';
+import { getPermalink } from '~/lib/permalinks';
+
+import avatar from '~/assets/images/avatar.webp';
+
+const s = bySlug('about')!;
+const metadata = { title: s.title, description: s.description };
+---
+
+<PageLayout metadata={metadata}>
+  <StructuredData
+    slot="head"
+    schema={breadcrumbSchema([
+      { name: 'خانه', path: '/' },
+      { name: s.title, path: '/about/' },
+    ])}
+  />
+  <PageHeader title={s.title} summary={s.summary} icon={s.icon} crumbs={[{ text: 'خانه', href: getPermalink('/') }, { text: s.title }]} />
+
+  <div class="mx-auto max-w-5xl px-4 pb-16 sm:px-6 md:pb-24">
+    <div class="grid gap-10 md:grid-cols-[1fr_16rem]">
+      <div class="prose prose-lg max-w-none">
+        <p>
+          من {person.nameFa} هستم. کارم <strong>{person.headline}</strong> است؛ یعنی هر محصول را هم از زاویهٔ تجربهٔ کاربر می‌بینم و هم از زاویهٔ داده و تحلیل.
+        </p>
+        <p>
+          به {person.interests.join('، ')} علاقه دارم و دوست دارم این حوزه‌ها را به محصول‌هایی تبدیل کنم که کسی واقعاً از آن‌ها استفاده کند و چیزی یاد بگیرد.
+        </p>
+        <h2>در کنار طراحی محصول</h2>
+        <p>
+          به کسب‌وکارها کمک می‌کنم ایده‌شان را بیازمایند، مشتری و سرنخ جمع کنند و پایگاه مشتریانشان را رشد بدهند.
+        </p>
+        <h2>این سایت برای چیست؟</h2>
+        <p>
+          ویترین کارهایی است که دارم و کارهایی که قرار است بسازم؛ و جایی برای معرفی پروژه‌ها، مقاله‌ها و ابزارها.
+        </p>
+        <p>
+          تحلیل بازار و ابزارهای آن را <em>هنوز شروع نکرده‌ام</em> و فعلاً فقط به‌عنوان مسیر آینده در نظر دارم.
+        </p>
+      </div>
+      <aside class="not-prose">
+        <Image
+          src={avatar}
+          alt="پوریا باقرزاده"
+          widths={[256, 512]}
+          sizes="256px"
+          width={512}
+          height={512}
+          class="mx-auto size-48 rounded-card-lg border-card object-cover md:size-64"
+        />
+        <ul class="mt-5 space-y-2 text-sm text-muted">
+          {education.map((e) => <li>{e.degree} {e.field}، {e.institution}</li>)}
+        </ul>
+        <div class="mt-5 flex flex-col gap-3">
+          <Button variant="secondary" text="تحصیلات" icon="tabler:school" href={getPermalink('/about/education/')} />
+          <Button variant="primary" text="تماس با من" icon="tabler:mail" href={getPermalink('/contact/')} />
+        </div>
+      </aside>
+    </div>
+  </div>
+</PageLayout>

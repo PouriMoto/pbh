@@ -1,0 +1,159 @@
+---
+import { Icon } from 'astro-icon/components';
+import NodeContent from './NodeContent.astro';
+import StatusBadge from './StatusBadge.astro';
+import { getPermalink } from '~/lib/permalinks';
+import { layoutRoadmap } from '~/lib/graph/layout';
+import { deriveStatus, coverage, type RefCtx, type Roadmap, type RmNode } from '~/lib/graph/schema';
+import type { ArticleIdx, ProjectIdx } from '~/lib/graph/load';
+import { I18N } from 'site:config';
+
+export interface Props {
+  slug: string;
+  rm: Roadmap;
+  ctx: RefCtx;
+  articles: Map<string, ArticleIdx>;
+  projects: Map<string, ProjectIdx>;
+}
+const { slug, rm, ctx, articles, projects } = Astro.props;
+const dir = (I18N.textDirection as 'rtl' | 'ltr') ?? 'rtl';
+const L = layoutRoadmap(rm.nodes, dir);
+const cov = coverage(rm, ctx);
+const statusOf = (n: RmNode) => deriveStatus(n, ctx);
+const url = (id: string) => getPermalink(`/roadmaps/${slug}/${id}/`);
+const defaultIcon = { published: 'tabler:circle-check', writing: 'tabler:pencil', planned: 'tabler:clock' } as const;
+const all: RmNode[] = [];
+const collect = (ns: RmNode[]) => ns.forEach((n) => (all.push(n), collect(n.children ?? [])));
+collect(rm.nodes);
+const total = all.length;
+const tplNodes = all;
+---
+
+<div class="rm-root" data-rm={slug} data-total={total} data-view="map">
+  <div class="mb-4 flex flex-wrap items-center gap-3">
+    <div class="flex min-w-[14rem] grow items-center gap-3" aria-label="پوشش محتوای مسیر">
+      <div class="h-2.5 grow overflow-hidden rounded-control bg-line" role="img" aria-label={`${cov.percent} درصد گره‌ها محتوا دارند`}>
+        <div class="h-full bg-primary" style={`width:${cov.percent}%`}></div>
+      </div>
+      <span class="text-sm text-muted">{new Intl.NumberFormat('fa-IR').format(cov.published)} از {new Intl.NumberFormat('fa-IR').format(cov.total)} موضوع محتوا دارد</span>
+    </div>
+    <div class="rm-view-toggle flex gap-2" role="group" aria-label="نحوهٔ نمایش">
+      <button type="button" class="btn-secondary py-1.5 px-4 text-sm" data-rm-view="map" aria-pressed="true"><Icon name="tabler:route" class="size-4" aria-hidden="true" />نقشه</button>
+      <button type="button" class="btn-secondary py-1.5 px-4 text-sm" data-rm-view="outline" aria-pressed="false"><Icon name="tabler:list-tree" class="size-4" aria-hidden="true" />فهرست</button>
+    </div>
+    <div class="rm-zoom flex gap-2" role="group" aria-label="بزرگ‌نمایی">
+      <button type="button" class="btn-secondary px-3 py-1.5" data-rm-zoom="out" aria-label="کوچک‌تر"><Icon name="tabler:minus" class="size-4" aria-hidden="true" /></button>
+      <button type="button" class="btn-secondary px-3 py-1.5" data-rm-zoom="fit" aria-label="جا شدن در عرض"><Icon name="tabler:arrows-maximize" class="size-4" aria-hidden="true" /></button>
+      <button type="button" class="btn-secondary px-3 py-1.5" data-rm-zoom="in" aria-label="بزرگ‌تر"><Icon name="tabler:plus" class="size-4" aria-hidden="true" /></button>
+    </div>
+  </div>
+
+  <ul class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted" aria-label="راهنمای رنگ‌ها">
+    <li><StatusBadge status="published" small /></li>
+    <li><StatusBadge status="writing" small /></li>
+    <li><StatusBadge status="planned" small /></li>
+    <li class="inline-flex items-center gap-2"><svg width="34" height="8" aria-hidden="true"><line x1="0" y1="4" x2="34" y2="4" class="rm-edge" /></svg>مسیر اصلی</li>
+    <li class="inline-flex items-center gap-2"><svg width="34" height="8" aria-hidden="true"><line x1="0" y1="4" x2="34" y2="4" class="rm-edge" data-kind="optional" /></svg>اختیاری</li>
+    <li class="inline-flex items-center gap-2"><svg width="34" height="8" aria-hidden="true"><line x1="0" y1="4" x2="34" y2="4" class="rm-edge" data-kind="alt" /></svg>جایگزین</li>
+  </ul>
+
+  <!-- نقشه -->
+  <div class="rm-map-only">
+    <div class="rm-viewport" data-rm-viewport>
+      <div class="rm-sizer" data-rm-sizer style={`width:${L.width}px;height:${L.height}px`}>
+        <div class="rm-canvas" data-rm-canvas style={`width:${L.width}px;height:${L.height}px`}>
+          <svg class="rm-edges" width={L.width} height={L.height} viewBox={`0 0 ${L.width} ${L.height}`} aria-hidden="true">
+            {L.edges.map((e) => <path class="rm-edge" data-kind={e.kind} d={e.d} />)}
+          </svg>
+          {
+            L.items.map((it) => {
+              const st = statusOf(it.node);
+              return (
+                <a
+                  class="rm-node"
+                  href={url(it.id)}
+                  data-node={it.id}
+                  data-level={it.level}
+                  data-status={st}
+                  data-kind={it.kind}
+                  style={`left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`}
+                >
+                  <Icon name={it.node.icon ?? defaultIcon[st]} class="size-5 shrink-0" aria-hidden="true" />
+                  <span class="line-clamp-2">{it.node.title}</span>
+                </a>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- فهرست (موبایل، بدون JS و دسترسی‌پذیری) -->
+  <div class="rm-outline rm-outline-only">
+    <ol>
+      {
+        rm.nodes.map((n) => (
+          <li class="rm-item" data-node={n.id} data-status={statusOf(n)}>
+            <a href={url(n.id)} data-node-link={n.id}>
+              <Icon name={n.icon ?? defaultIcon[statusOf(n)]} class="size-5 shrink-0" aria-hidden="true" />
+              <span class="font-bold">{n.title}</span>
+              <span class="ms-auto"><StatusBadge status={statusOf(n)} small /></span>
+            </a>
+            {(n.children ?? []).length > 0 && (
+              <ol>
+                {n.children!.map((c) => (
+                  <li class="rm-item" data-node={c.id} data-status={statusOf(c)}>
+                    <a href={url(c.id)} data-node-link={c.id}>
+                      <Icon name={c.icon ?? defaultIcon[statusOf(c)]} class="size-4 shrink-0" aria-hidden="true" />
+                      <span>{c.title}</span>
+                      <span class="ms-auto"><StatusBadge status={statusOf(c)} small /></span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <!-- پنل جزئیات (با JS) -->
+  <aside class="rm-drawer" data-rm-drawer hidden aria-label="جزئیات موضوع" tabindex="-1">
+    <div class="mb-3 flex items-start justify-between gap-3">
+      <h2 class="text-xl font-bold text-heading" data-rm-title tabindex="-1"></h2>
+      <button type="button" class="btn-tertiary px-2 py-1" data-rm-close aria-label="بستن"><Icon name="tabler:x" class="size-5" aria-hidden="true" /></button>
+    </div>
+    <div data-rm-status class="mb-3"></div>
+    <div data-rm-body></div>
+    <div class="mt-5 border-t border-line pt-4">
+      <p class="mb-2 text-sm font-medium text-heading">پیشرفت من (فقط در همین مرورگر)</p>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="وضعیت پیشرفت">
+        <button type="button" class="btn-secondary py-1.5 px-3 text-sm" data-rm-set="done"><Icon name="tabler:check" class="size-4" aria-hidden="true" />انجام شد</button>
+        <button type="button" class="btn-secondary py-1.5 px-3 text-sm" data-rm-set="learning"><Icon name="tabler:player-play" class="size-4" aria-hidden="true" />در حال یادگیری</button>
+        <button type="button" class="btn-secondary py-1.5 px-3 text-sm" data-rm-set="skip"><Icon name="tabler:player-skip-forward" class="size-4" aria-hidden="true" />رد کردن</button>
+        <button type="button" class="btn-tertiary py-1.5 px-3 text-sm" data-rm-set=""><Icon name="tabler:eraser" class="size-4" aria-hidden="true" />پاک کردن</button>
+      </div>
+      <p class="mt-3 text-sm"><a href="#" class="inline-flex items-center gap-1.5 text-primary underline underline-offset-4" data-rm-page><Icon name="tabler:arrow-up-left" class="size-4" aria-hidden="true" />صفحهٔ کامل این موضوع</a></p>
+    </div>
+  </aside>
+
+  {
+    tplNodes.map((n) => (
+      <template data-rm-tpl={n.id} data-title={n.title} data-status={statusOf(n)}>
+        <NodeContent node={n} ctx={ctx} articles={articles} projects={projects} headingLevel={3} />
+        {(n.children ?? []).length > 0 && (
+          <>
+            <h3 class="mt-5 mb-2 font-bold text-heading">زیرموضوع‌ها</h3>
+            <ul class="list-disc ps-5">{n.children!.map((c) => <li>{c.title}</li>)}</ul>
+          </>
+        )}
+      </template>
+    ))
+  }
+</div>
+
+<script>
+  import '../../client/graph-view';
+</script>

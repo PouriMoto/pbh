@@ -1,0 +1,443 @@
+---
+import { Icon } from 'astro-icon/components';
+import PageLayout from '~/layouts/PageLayout.astro';
+import { getCollection } from 'astro:content';
+
+// شمارندهٔ تب Agent: مقاله‌های منتشرشدهٔ نوشتهٔ خود شما (نه پیش‌نویس و نه تولیدشدهٔ Agent). هنگام build محاسبه می‌شود.
+const ownList = (await getCollection('articles')).filter((a) => !a.data.draft && a.data.generatedBy !== 'agent' && a.id !== 'example');
+const ownArticles = ownList.length;
+const AGENT_NEEDED = 3;
+// دادهٔ Agent (هنگام build از فایل‌های خود مخزن): پروفایل لحن، قواعد، جفت‌های لحن و متن مقاله‌های خود شما (برای آمار لحن)
+const voiceRaw = import.meta.glob('/src/content/voice/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const pairRaw = import.meta.glob('/src/content/voice/pairs/*.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const agentData = {
+  profile: voiceRaw['/src/content/voice/profile.md'] ?? '',
+  rules: voiceRaw['/src/content/voice/rules.md'] ?? '',
+  pairs: Object.values(pairRaw),
+  own: [...ownList].sort((a, b) => +new Date(b.data.date) - +new Date(a.data.date)).slice(0, 12).map((a) => a.body ?? ''),
+};
+const agentJson = JSON.stringify(agentData).replace(/</g, '\\u003c');
+
+const metadata = { title: 'ادمین', robots: { index: false, follow: false } };
+// آیکون‌هایی که اسکریپت ادمین می‌سازد؛ این‌جا رندر می‌شوند تا نمادشان در صفحه باشد (بدون درخواست بیرونی)
+const spriteIcons = ['clock', 'route', 'check', 'alert-triangle', 'x', 'circle-check', 'file-text', 'device-gamepad-2', 'trash', 'pencil', 'brand-github', 'loader-2', 'lock', 'lock-open'];
+const btn = 'btn-secondary py-2 px-4 text-sm';
+const label = 'mb-1 block text-sm font-medium text-heading';
+---
+
+<PageLayout metadata={metadata}>
+  <div class="sr-only" aria-hidden="true">{spriteIcons.map((n) => <Icon name={`tabler:${n}`} />)}</div>
+
+  <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14">
+    <noscript><p class="rounded-card border-card bg-surface p-5">ادمین به جاوااسکریپت نیاز دارد.</p></noscript>
+
+    <!-- ───── ورود ───── -->
+    <section id="gate" class="mx-auto max-w-md">
+      <div class="rounded-card border-card bg-surface p-6 shadow-card">
+        <h1 class="mb-1 flex items-center gap-2 text-2xl font-bold text-heading"><Icon name="tabler:lock" class="size-6" aria-hidden="true" />ورود به ادمین</h1>
+        <p class="mb-5 text-sm text-muted">این قفل فقط رابط را پنهان می‌کند و امنیت واقعی نیست؛ رمز را بلند و منحصربه‌فرد بگذارید.</p>
+        <p id="not-configured" class="mb-4 hidden rounded-tile bg-gold p-3 text-sm text-on-gold">ورود هنوز تنظیم نشده است: <code>ADMIN_PHONE</code> و <code>ADMIN_PASSWORD</code> را در GitHub Secrets بگذارید و دوباره build کنید.</p>
+        <form id="login-form" class="space-y-4" autocomplete="off">
+          <div><label class={label} for="login-phone">شمارهٔ موبایل</label><input id="login-phone" class="field" dir="ltr" inputmode="tel" autocomplete="off" required /></div>
+          <div><label class={label} for="login-pass">رمز</label><input id="login-pass" type="password" class="field" dir="ltr" autocomplete="off" required /></div>
+          <div id="gate-conn" class="space-y-4 border-t border-black/10 pt-4 dark:border-white/10">
+            <p class="text-sm text-muted">اتصال GitHub (فقط بار اول؛ توکن با رمز شما رمز می‌شود و روی همین دستگاه می‌ماند).</p>
+            <div><label class={label} for="login-repo">مخزن (مالک/نام، مثل username/pbh-site)</label><input id="login-repo" class="field" dir="ltr" autocomplete="off" placeholder="username/pbh-site" /></div>
+            <div><label class={label} for="login-token">توکن GitHub</label><input id="login-token" type="password" class="field" dir="ltr" autocomplete="off" placeholder="github_pat_…" /></div>
+          </div>
+          <p id="login-error" class="hidden text-sm text-red-700 dark:text-red-400" role="alert"></p>
+          <button id="login-btn" type="submit" class="btn-primary w-full"><Icon name="tabler:login" class="size-5" aria-hidden="true" />ورود</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ───── برنامه ───── -->
+    <section id="app" class="hidden">
+      <div class="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside class="md:sticky md:top-20 md:self-start">
+          <h1 class="mb-3 hidden items-center gap-2 text-xl font-bold text-heading md:flex"><Icon name="tabler:layout-dashboard" class="size-6" aria-hidden="true" />داشبورد pbh</h1>
+          <nav id="side-nav" aria-label="بخش‌های داشبورد" class="flex gap-2 overflow-x-auto rounded-card border-card bg-surface p-2 md:flex-col md:overflow-visible">
+            <button type="button" class="flex shrink-0 items-center gap-2 rounded-control px-3 py-2 text-start text-sm font-medium text-heading hover:bg-tint aria-[current=page]:bg-gold aria-[current=page]:text-on-gold" data-go="home"><Icon name="tabler:home" class="size-5" aria-hidden="true" /><span>خانه</span></button>
+            <button type="button" class="flex shrink-0 items-center gap-2 rounded-control px-3 py-2 text-start text-sm font-medium text-heading hover:bg-tint aria-[current=page]:bg-gold aria-[current=page]:text-on-gold" data-go="article"><Icon name="tabler:pencil" class="size-5" aria-hidden="true" /><span>نوشتن مقاله</span></button>
+            <button type="button" class="flex shrink-0 items-center gap-2 rounded-control px-3 py-2 text-start text-sm font-medium text-heading hover:bg-tint aria-[current=page]:bg-gold aria-[current=page]:text-on-gold" data-go="project"><Icon name="tabler:upload" class="size-5" aria-hidden="true" /><span>افزودن پروژه</span></button>
+            <button type="button" class="flex shrink-0 items-center gap-2 rounded-control px-3 py-2 text-start text-sm font-medium text-heading hover:bg-tint aria-[current=page]:bg-gold aria-[current=page]:text-on-gold" data-go="roadmap"><Icon name="tabler:route" class="size-5" aria-hidden="true" /><span>مسیرها</span></button>
+            <button type="button" class="flex shrink-0 items-center gap-2 rounded-control px-3 py-2 text-start text-sm font-medium text-heading hover:bg-tint aria-[current=page]:bg-gold aria-[current=page]:text-on-gold" data-go="library"><Icon name="tabler:books" class="size-5" aria-hidden="true" /><span>کتابخانهٔ AI</span></button>
+            <button type="button" class="flex shrink-0 items-center gap-2 rounded-control px-3 py-2 text-start text-sm font-medium text-heading hover:bg-tint aria-[current=page]:bg-gold aria-[current=page]:text-on-gold" data-go="agent"><Icon name="tabler:robot" class="size-5" aria-hidden="true" /><span>Agent</span><span id="agent-lock-chip" class="ms-auto inline-flex items-center gap-1 text-xs text-muted"><Icon name="tabler:lock" class="size-4" aria-hidden="true" /><span data-text></span></span></button>
+            <button type="button" class="flex shrink-0 items-center gap-2 rounded-control px-3 py-2 text-start text-sm font-medium text-heading hover:bg-tint aria-[current=page]:bg-gold aria-[current=page]:text-on-gold" data-go="settings"><Icon name="tabler:settings" class="size-5" aria-hidden="true" /><span>تنظیمات</span></button>
+          </nav>
+          <div class="mt-3 flex flex-wrap items-center gap-2 md:flex-col md:items-stretch">
+            <span id="local-badge" hidden class="inline-flex items-center gap-1.5 rounded-control border-card px-3 py-1 text-xs text-muted"><Icon name="tabler:device-desktop" class="size-4" aria-hidden="true" />ذخیرهٔ محلی فعال است</span>
+            <span id="gh-status" class="inline-flex items-center gap-1.5 rounded-control border-card px-3 py-1 text-xs text-muted"><Icon name="tabler:plug-x" class="size-4" aria-hidden="true" /><span data-text>به GitHub وصل نیست</span></span>
+            <button type="button" class={btn} id="logout"><Icon name="tabler:logout" class="size-4" aria-hidden="true" />خروج</button>
+          </div>
+        </aside>
+        <div class="min-w-0">
+      <div id="log" class="mb-6 hidden rounded-card border-card bg-surface p-4 text-sm" role="status" aria-live="polite"></div>
+
+      <!-- خانه -->
+      <div id="panel-home" data-panel>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <button type="button" data-go="article" class="group flex items-center gap-4 rounded-card border-card bg-gold p-6 text-start text-on-gold transition hover:shadow-pop">
+            <Icon name="tabler:plus" class="size-10 shrink-0" aria-hidden="true" />
+            <span><span class="block text-xl font-bold">نوشتن مقاله</span><span class="text-sm">Studio با پیش‌نمایش و قواعد سئو</span></span>
+          </button>
+          <button type="button" data-go="project" class="group flex items-center gap-4 rounded-card border-card bg-gold p-6 text-start text-on-gold transition hover:shadow-pop">
+            <Icon name="tabler:upload" class="size-10 shrink-0" aria-hidden="true" />
+            <span><span class="block text-xl font-bold">افزودن پروژه</span><span class="text-sm">پوشه یا zip بازی/ابزار، یا آدرس سایت مستقل</span></span>
+          </button>
+          <button type="button" data-go="library" class="group flex items-center gap-4 rounded-card border-card bg-tint p-6 text-start text-heading transition hover:shadow-pop">
+            <Icon name="tabler:books" class="size-10 shrink-0 text-primary" aria-hidden="true" />
+            <span><span class="block text-xl font-bold">کتابخانهٔ AI</span><span class="text-sm text-muted">پرامپت، مهارت و معرفی مدل</span></span>
+          </button>
+          <button type="button" data-go="roadmap" class="group flex items-center gap-4 rounded-card border-card bg-tint p-6 text-start text-heading transition hover:shadow-pop">
+            <Icon name="tabler:route" class="size-10 shrink-0 text-primary" aria-hidden="true" />
+            <span><span class="block text-xl font-bold">مسیر یادگیری</span><span class="text-sm text-muted">ویرایشگر درختی با پیش‌نمایش</span></span>
+          </button>
+        </div>
+        <div class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <div><h2 class="mb-2 flex items-center gap-2 font-bold text-heading"><Icon name="tabler:notes" class="size-5" aria-hidden="true" />پیش‌نویس‌ها (روی همین دستگاه)</h2><ul id="drafts-list" class="space-y-2 text-sm"></ul></div>
+          <div><h2 class="mb-2 flex items-center gap-2 font-bold text-heading"><Icon name="tabler:article" class="size-5" aria-hidden="true" />مقاله‌های مخزن</h2><ul id="repo-articles" class="space-y-2 text-sm"></ul></div>
+          <div><h2 class="mb-2 flex items-center gap-2 font-bold text-heading"><Icon name="tabler:device-gamepad-2" class="size-5" aria-hidden="true" />پروژه‌های مخزن</h2><ul id="repo-projects" class="space-y-2 text-sm"></ul></div>
+          <div><h2 class="mb-2 flex items-center gap-2 font-bold text-heading"><Icon name="tabler:route" class="size-5" aria-hidden="true" />مسیرهای مخزن</h2><ul id="repo-roadmaps" class="space-y-2 text-sm"></ul></div>
+        </div>
+        <button type="button" id="refresh-repo" class={`${btn} mt-4`}><Icon name="tabler:refresh" class="size-4" aria-hidden="true" />به‌روزرسانی فهرست مخزن</button>
+      </div>
+
+      <!-- تنظیمات -->
+      <div id="panel-settings" data-panel class="hidden max-w-xl space-y-4">
+        <h2 class="flex items-center gap-2 text-xl font-bold text-heading"><Icon name="tabler:brand-github" class="size-6" aria-hidden="true" />اتصال به GitHub</h2>
+        <p class="text-sm text-muted">توکن فقط روی همین دستگاه و با رمز شما رمز می‌شود و جای دیگری ذخیره نمی‌شود. راهنمای ساخت توکن در <code>GUIDE.md</code> است: Fine-grained، فقط همین مخزن، فقط <code>Contents: Read and write</code>.</p>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div><label class={label} for="gh-owner">مالک (username)</label><input id="gh-owner" class="field" dir="ltr" /></div>
+          <div><label class={label} for="gh-repo">نام مخزن</label><input id="gh-repo" class="field" dir="ltr" placeholder="pbh-site" /></div>
+          <div><label class={label} for="gh-branch">شاخه</label><input id="gh-branch" class="field" dir="ltr" value="main" /></div>
+          <div class="hidden" id="gh-apibase-wrap"><label class={label} for="gh-apibase">API base (فقط تست)</label><input id="gh-apibase" class="field" dir="ltr" /></div>
+        </div>
+        <div><label class={label} for="gh-token">توکن</label><input id="gh-token" type="password" class="field" dir="ltr" autocomplete="off" placeholder="github_pat_…" /><p id="gh-token-state" class="mt-1 text-xs text-muted"></p></div>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="gh-save" class="btn-primary py-2"><Icon name="tabler:device-floppy" class="size-5" aria-hidden="true" />ذخیره</button>
+          <button type="button" id="gh-test" class={btn}><Icon name="tabler:plug-connected" class="size-4" aria-hidden="true" />آزمایش اتصال</button>
+          <button type="button" id="gh-clear" class={btn}><Icon name="tabler:trash" class="size-4" aria-hidden="true" />پاک کردن توکن</button>
+        </div>
+
+        <h2 class="mt-8 flex items-center gap-2 text-xl font-bold text-heading"><Icon name="tabler:sparkles" class="size-6" aria-hidden="true" />کلید هوش مصنوعی (BYOK)</h2>
+        <p class="text-sm text-muted">برای Agent. کلید خودتان است و رمزشده فقط روی همین دستگاه (کامپیوتر یا گوشی) می‌ماند؛ هر زمان خواستید «پاک کردن» را بزنید. سرویس باید سازگار با OpenAI باشد و درخواست از مرورگر را بپذیرد (CORS).</p>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2"><label class={label} for="ai-endpoint">آدرس سرویس (https)</label><input id="ai-endpoint" class="field" dir="ltr" placeholder="https://api.openai.com/v1" /></div>
+          <div><label class={label} for="ai-model">نام مدل</label><input id="ai-model" class="field" dir="ltr" /></div>
+          <div><label class={label} for="ai-key">کلید API</label><input id="ai-key" type="password" class="field" dir="ltr" autocomplete="off" /></div>
+        </div>
+        <p id="ai-key-state" class="text-sm text-muted"></p>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="ai-save" class="btn-primary py-2"><Icon name="tabler:device-floppy" class="size-5" aria-hidden="true" />ذخیره</button>
+          <button type="button" id="ai-test" class={btn}><Icon name="tabler:plug-connected" class="size-4" aria-hidden="true" />آزمایش اتصال</button>
+          <button type="button" id="ai-clear" class={btn}><Icon name="tabler:trash" class="size-4" aria-hidden="true" />پاک کردن کلید</button>
+        </div>
+      </div>
+
+      <!-- مقاله -->
+      <div id="panel-article" data-panel class="hidden space-y-5">
+        <h2 class="flex items-center gap-2 text-xl font-bold text-heading"><Icon name="tabler:article" class="size-6" aria-hidden="true" />Studio مقاله</h2>
+        <div id="a-helper" class="rounded-card border-card bg-tint p-4 text-sm">
+          <ol id="a-steps" class="mb-3 flex flex-wrap gap-2" aria-label="گام‌ها">
+            <li><button type="button" class="rounded-control border-card bg-surface px-3 py-1 text-xs hover:bg-gold hover:text-on-gold" data-step="a-title">۱ نوشتن</button></li>
+            <li><button type="button" class="rounded-control border-card bg-surface px-3 py-1 text-xs hover:bg-gold hover:text-on-gold" data-step="a-copy-ai">۲ غنی‌سازی</button></li>
+            <li><button type="button" class="rounded-control border-card bg-surface px-3 py-1 text-xs hover:bg-gold hover:text-on-gold" data-step="a-rules">۳ بررسی</button></li>
+            <li><button type="button" class="rounded-control border-card bg-surface px-3 py-1 text-xs hover:bg-gold hover:text-on-gold" data-step="a-publish">۴ انتشار</button></li>
+          </ol>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-medium text-heading">شروع از قالب:</span>
+            <button type="button" class={btn} data-tpl="lesson">آموزشی</button>
+            <button type="button" class={btn} data-tpl="project">معرفی پروژه</button>
+            <button type="button" class={btn} data-tpl="note">یادداشت کوتاه</button>
+            <button type="button" class={btn} data-tpl="compare">مقایسه</button>
+            <span class="mx-1 text-muted">|</span>
+            <button type="button" id="a-suggest-desc" class={btn}>پیشنهاد توضیح متا</button>
+            <button type="button" id="a-suggest-tags" class={btn}>پیشنهاد برچسب</button>
+          </div>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="md:col-span-2"><label class={label} for="a-title">عنوان</label><input id="a-title" class="field" /></div>
+          <div><label class={label} for="a-slug">نشانی (slug انگلیسی)</label><input id="a-slug" class="field" dir="ltr" placeholder="my-first-article" /></div>
+          <div><label class={label} for="a-date">تاریخ</label><input id="a-date" class="field" dir="ltr" placeholder="2026-10-24" /></div>
+          <div class="md:col-span-2"><label class={label} for="a-desc">توضیح متا (۷۰ تا ۱۶۰ نویسه)</label><textarea id="a-desc" rows="2" class="field"></textarea></div>
+          <div><label class={label} for="a-tags">برچسب‌ها (با ویرگول جدا کنید)</label><input id="a-tags" class="field" /></div>
+          <div><label class={label}>پروژه‌های مرتبط</label><div id="a-related" class="flex flex-wrap gap-2 text-sm"><span class="text-muted">برای دیدن فهرست، اتصال GitHub را برقرار کنید.</span></div></div>
+          <div><label class={label} for="a-cover">تصویر شاخص (اختیاری)</label><input id="a-cover" type="file" accept="image/*" class="field" /></div>
+          <div><label class={label} for="a-cover-alt">متن جایگزین تصویر شاخص</label><input id="a-cover-alt" class="field" /></div>
+        </div>
+        <div>
+          <div class="mb-2 flex flex-wrap items-center gap-2" role="toolbar" aria-label="ابزار قالب‌بندی">
+            <button type="button" class={btn} data-md="h2" title="تیتر ۲"><Icon name="tabler:h-2" class="size-4" aria-hidden="true" /><span class="sr-only">تیتر ۲</span></button>
+            <button type="button" class={btn} data-md="h3" title="تیتر ۳"><Icon name="tabler:h-3" class="size-4" aria-hidden="true" /><span class="sr-only">تیتر ۳</span></button>
+            <button type="button" class={btn} data-md="bold" title="پررنگ"><Icon name="tabler:bold" class="size-4" aria-hidden="true" /><span class="sr-only">پررنگ</span></button>
+            <button type="button" class={btn} data-md="italic" title="کج"><Icon name="tabler:italic" class="size-4" aria-hidden="true" /><span class="sr-only">کج</span></button>
+            <button type="button" class={btn} data-md="link" title="پیوند"><Icon name="tabler:link" class="size-4" aria-hidden="true" /><span class="sr-only">پیوند</span></button>
+            <button type="button" class={btn} data-md="ul" title="فهرست"><Icon name="tabler:list" class="size-4" aria-hidden="true" /><span class="sr-only">فهرست</span></button>
+            <button type="button" class={btn} data-md="quote" title="نقل‌قول"><Icon name="tabler:quote" class="size-4" aria-hidden="true" /><span class="sr-only">نقل‌قول</span></button>
+            <span class="mx-1 h-6 w-px self-center bg-line" aria-hidden="true"></span>
+            <button type="button" class={btn} data-md="callout-summary" title="جعبهٔ خلاصه"><Icon name="tabler:list-details" class="size-4" aria-hidden="true" /><span class="sr-only">جعبهٔ خلاصه</span></button>
+            <button type="button" class={btn} data-md="callout-info" title="جعبهٔ نکته"><Icon name="tabler:info-circle" class="size-4" aria-hidden="true" /><span class="sr-only">جعبهٔ نکته</span></button>
+            <button type="button" class={btn} data-md="callout-warning" title="جعبهٔ هشدار"><Icon name="tabler:alert-triangle" class="size-4" aria-hidden="true" /><span class="sr-only">جعبهٔ هشدار</span></button>
+            <button type="button" class={btn} data-md="callout-code" title="جعبهٔ کد"><Icon name="tabler:terminal-2" class="size-4" aria-hidden="true" /><span class="sr-only">جعبهٔ کد</span></button>
+            <button type="button" class={btn} data-md="code" title="کد"><Icon name="tabler:code" class="size-4" aria-hidden="true" /><span class="sr-only">کد</span></button>
+            <span class="mx-1 h-6 w-px bg-line" aria-hidden="true"></span>
+            <label class={`${btn} cursor-pointer`}><Icon name="tabler:photo" class="size-4" aria-hidden="true" />تصویر در متن<input id="a-image" type="file" accept="image/*" class="sr-only" /></label>
+            <input id="a-image-alt" class="field !w-56 !py-1.5 text-sm" placeholder="متن جایگزین تصویر (الزامی)" />
+          </div>
+          <label class={label} for="a-body">متن (Markdown؛ تیتر H1 نگذارید)</label>
+          <textarea id="a-body" rows="16" class="field font-[inherit] leading-8"></textarea>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div><h3 class="mb-2 flex items-center gap-2 font-bold text-heading"><Icon name="tabler:eye" class="size-5" aria-hidden="true" />پیش‌نمایش</h3><div id="a-preview" class="prose max-w-none rounded-card border-card bg-surface p-5"></div></div>
+          <div><h3 class="mb-2 flex items-center gap-2 font-bold text-heading"><Icon name="tabler:checklist" class="size-5" aria-hidden="true" />بررسی سئو و سبک</h3><ul id="a-rules" class="space-y-2 text-sm"></ul></div>
+        </div>
+        <label class="inline-flex items-center gap-2 text-sm"><input id="a-draft" type="checkbox" /> پیش‌نویس (منتشر نشود؛ توجه: فایل در مخزن عمومی خوانا است)</label>
+        <div id="a-paste-wrap" class="hidden space-y-2">
+          <label class={label} for="a-paste">پاسخ AI را اینجا بچسبانید (با front matter یا فقط متن)</label>
+          <textarea id="a-paste" rows="8" class="field" dir="auto"></textarea>
+          <button type="button" id="a-paste-apply" class={btn}><Icon name="tabler:check" class="size-4" aria-hidden="true" />اعمال در فرم</button>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="a-save-local" class="btn-secondary" hidden data-local-only><Icon name="tabler:device-desktop" class="size-5" aria-hidden="true" />ذخیره در پروژه (روی این کامپیوتر)</button>
+          <button type="button" id="a-publish" class="btn-primary"><Icon name="tabler:brand-github" class="size-5" aria-hidden="true" />انتشار در GitHub</button>
+          <button type="button" id="a-zip" class="btn-secondary"><Icon name="tabler:file-zip" class="size-5" aria-hidden="true" />دانلود zip</button>
+          <button type="button" id="a-save" class="btn-secondary"><Icon name="tabler:device-floppy" class="size-5" aria-hidden="true" />ذخیرهٔ پیش‌نویس</button>
+          <button type="button" id="a-copy-ai" class="btn-secondary"><Icon name="tabler:copy" class="size-5" aria-hidden="true" />کپی پرامپت نوشتن برای AI</button>
+          <button type="button" id="a-copy-enrich" class="btn-secondary"><Icon name="tabler:sparkles" class="size-5" aria-hidden="true" />کپی پرامپت غنی‌سازی متن</button>
+          <button type="button" id="a-paste-toggle" class="btn-secondary"><Icon name="tabler:clipboard" class="size-5" aria-hidden="true" />چسباندن پاسخ AI</button>
+        </div>
+      </div>
+
+      <!-- مسیر یادگیری -->
+      <!-- کتابخانهٔ AI -->
+      <div id="panel-library" data-panel class="hidden space-y-5">
+        <h2 class="flex items-center gap-2 text-xl font-bold text-heading"><Icon name="tabler:books" class="size-6" aria-hidden="true" />کتابخانهٔ هوش مصنوعی</h2>
+        <div class="flex flex-wrap items-center gap-2 rounded-card border-card bg-tint p-4 text-sm">
+          <select id="l-open" class="field !w-auto min-w-56 !py-1.5"></select>
+          <button type="button" id="l-open-btn" class={btn}>باز کردن آیتم موجود</button>
+          <button type="button" id="l-new" class={btn}>آیتم تازه</button>
+          <span id="l-state" class="ms-auto rounded-control border-card px-3 py-1 text-xs" data-ok="0"></span>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div><label class={label} for="l-kind">نوع</label><select id="l-kind" class="field"><option value="prompt">پرامپت</option><option value="skill">مهارت (Skill)</option><option value="model">معرفی مدل</option></select></div>
+          <div><label class={label} for="l-date">تاریخ</label><input id="l-date" class="field" dir="ltr" placeholder="2026-11-29" /></div>
+          <div class="md:col-span-2"><label class={label} for="l-title">عنوان</label><input id="l-title" class="field" /></div>
+          <div><label class={label} for="l-slug">نشانی (slug انگلیسی)</label><input id="l-slug" class="field" dir="ltr" placeholder="my-prompt" /></div>
+          <div><label class={label} for="l-tags">برچسب‌ها (با ویرگول جدا کنید)</label><input id="l-tags" class="field" /></div>
+          <div class="md:col-span-2"><label class={label} for="l-summary">خلاصه (۱۰ تا ۲۰۰ نویسه) <span id="l-count" class="text-muted"></span></label><textarea id="l-summary" rows="2" class="field"></textarea></div>
+        </div>
+        <div class="flex flex-wrap gap-6 text-sm">
+          <label class="inline-flex items-center gap-2"><input id="l-published" type="checkbox" checked /> منتشرشده</label>
+          <label class="inline-flex items-center gap-2"><input id="l-ai" type="checkbox" /> تولیدشده با AI</label>
+        </div>
+        <div data-lib-text class="space-y-4">
+          <div><label class={label} for="l-text">متن قابل کپی (دست‌کم ۳۰ نویسه؛ دقیقاً همین‌طور ذخیره می‌شود)</label><textarea id="l-text" rows="10" class="field font-mono text-sm leading-7" dir="auto"></textarea></div>
+          <div><label class={label} for="l-vars">جاهای خالی (هر خط یکی؛ اختیاری)</label><textarea id="l-vars" rows="3" class="field"></textarea></div>
+        </div>
+        <div data-lib-model class="hidden grid gap-4 md:grid-cols-2">
+          <div class="md:col-span-2"><label class={label} for="l-m-url">لینک منبع اصلی (https)</label><input id="l-m-url" class="field" dir="ltr" placeholder="https://huggingface.co/…" /></div>
+          <div><label class={label} for="l-m-provider">سازنده</label><input id="l-m-provider" class="field" /></div>
+          <div><label class={label} for="l-m-family">نوع مدل</label><select id="l-m-family" class="field"><option value="language">زبانی</option><option value="vision">بینایی</option><option value="speech">گفتار</option><option value="embedding">embedding</option><option value="other">دیگر</option></select></div>
+          <div><label class={label} for="l-m-license">مجوز</label><input id="l-m-license" class="field" dir="ltr" /></div>
+          <div><label class={label} for="l-m-size">اندازه</label><input id="l-m-size" class="field" dir="ltr" placeholder="7B" /></div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-medium text-heading">توضیح (Markdown):</span>
+            <button type="button" class={btn} data-lmd="summary">خلاصه</button>
+            <button type="button" class={btn} data-lmd="info">نکته</button>
+            <button type="button" class={btn} data-lmd="warning">هشدار</button>
+            <button type="button" class={btn} data-lmd="code">کد</button>
+          </div>
+          <textarea id="l-body" rows="9" class="field leading-8"></textarea>
+        </div>
+        <div class="grid gap-6 md:grid-cols-2">
+          <div><h3 class="mb-2 font-bold text-heading">پیش‌نمایش</h3><div id="l-preview" class="prose max-w-none rounded-card border-card bg-surface p-4"></div></div>
+          <div><h3 class="mb-2 font-bold text-heading">بررسی</h3><ul id="l-rules" class="space-y-1 text-sm"></ul></div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="l-save-local" class="btn-secondary" hidden data-local-only><Icon name="tabler:device-desktop" class="size-5" aria-hidden="true" />ذخیره در پروژه (روی این کامپیوتر)</button>
+          <button type="button" id="l-publish" class="btn-primary"><Icon name="tabler:brand-github" class="size-5" aria-hidden="true" />انتشار در GitHub</button>
+          <button type="button" id="l-zip" class="btn-secondary"><Icon name="tabler:file-zip" class="size-5" aria-hidden="true" />دانلود zip</button>
+          <button type="button" id="l-draft" class="btn-secondary"><Icon name="tabler:lock" class="size-5" aria-hidden="true" />پیش‌نویس رمزنگاری‌شده</button>
+        </div>
+      </div>
+
+      <!-- Agent -->
+      <div id="panel-agent" data-panel class="hidden max-w-3xl space-y-5">
+        <h2 class="flex items-center gap-2 text-xl font-bold text-heading"><Icon name="tabler:robot" class="size-6" aria-hidden="true" />Agent نویسندهٔ سایت</h2>
+        <div id="agent-meta" data-own={ownArticles} data-need={AGENT_NEEDED} hidden></div>
+        <script type="application/json" id="agent-data" set:html={agentJson}></script>
+        <div class="rounded-card border-card bg-surface p-5">
+          <p id="agent-progress-text" class="mb-3 font-medium text-heading"></p>
+          <div class="h-3 overflow-hidden rounded-full bg-tint"><div id="agent-bar" class="h-full bg-primary" style="width:0%"></div></div>
+          <p id="agent-lock-msg" class="mt-3 text-sm text-muted"></p>
+        </div>
+
+        <div id="agent-body" class="hidden space-y-5">
+          <div class="flex flex-wrap gap-2" role="tablist" aria-label="بخش‌های Agent">
+            <button type="button" role="tab" class={btn} data-ag-tab="run" aria-selected="true">نوشتن و غنی‌سازی</button>
+            <button type="button" role="tab" class={btn} data-ag-tab="tone" aria-selected="false">لحن</button>
+            <button type="button" role="tab" class={btn} data-ag-tab="prompts" aria-selected="false">پرامپت‌ها و قواعد</button>
+          </div>
+
+          <div data-ag-panel="run" class="space-y-4">
+            <fieldset class="flex flex-wrap gap-4 text-sm"><legend class="sr-only">حالت</legend>
+              <label class="inline-flex items-center gap-2"><input type="radio" name="ag-mode" value="write" checked /> نوشتن مقالهٔ تازه</label>
+              <label class="inline-flex items-center gap-2"><input type="radio" name="ag-mode" value="enrich" /> غنی‌سازی متن خودم</label>
+            </fieldset>
+            <div class="grid gap-4 md:grid-cols-2">
+              <div class="md:col-span-2"><label class={label} for="ag-topic">موضوع</label><input id="ag-topic" class="field" /></div>
+              <div><label class={label} for="ag-slug">نشانی مقالهٔ تازه (slug انگلیسی)</label><input id="ag-slug" class="field" dir="ltr" placeholder="my-first-article" /></div>
+              <div><label class={label} for="ag-keywords">کلیدواژه‌ها (اختیاری)</label><input id="ag-keywords" class="field" /></div>
+              <div><label class={label} for="ag-audience">مخاطب (اختیاری)</label><input id="ag-audience" class="field" /></div>
+              <div><label class={label} for="ag-goal">هدف مقاله (اختیاری)</label><input id="ag-goal" class="field" /></div>
+              <div id="ag-enrich-wrap" class="hidden md:col-span-2"><label class={label} for="ag-body">متن پیش‌نویس شما</label><textarea id="ag-body" rows="8" class="field"></textarea></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" id="ag-run" class="btn-primary"><Icon name="tabler:robot" class="size-5" aria-hidden="true" />اجرا</button>
+              <span id="ag-progress" class="text-sm text-muted" role="status" aria-live="polite"></span>
+            </div>
+            <div id="ag-result" class="hidden space-y-3 rounded-card border-card bg-surface p-5"></div>
+          </div>
+
+          <div data-ag-panel="tone" class="hidden space-y-4">
+            <div class="rounded-card border-card bg-surface p-5 text-sm"><p id="ag-tone-stats" class="text-heading"></p><p id="ag-tone-pairs" class="mt-2 text-muted"></p></div>
+            <div><label class={label} for="ag-profile">پروفایل لحن (قابل ویرایش؛ src/content/voice/profile.md)</label><textarea id="ag-profile" rows="12" class="field" dir="auto"></textarea></div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="ag-profile-save" class="btn-primary"><Icon name="tabler:check" class="size-5" aria-hidden="true" />ذخیرهٔ پروفایل</button>
+              <button type="button" id="ag-tone-propose" class="btn-secondary"><Icon name="tabler:robot" class="size-5" aria-hidden="true" />پیشنهاد به‌روزرسانی لحن</button>
+            </div>
+            <div id="ag-diff" class="hidden space-y-3 rounded-card border-card bg-surface p-5">
+              <p class="font-medium text-heading">تغییرات پیشنهادی (تا تأیید نکنید اعمال نمی‌شود)</p>
+              <pre id="ag-diff-view" class="max-h-96 overflow-auto whitespace-pre-wrap text-sm" dir="auto"></pre>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="ag-diff-apply" class="btn-primary"><Icon name="tabler:check" class="size-5" aria-hidden="true" />تأیید و ثبت</button>
+                <button type="button" id="ag-diff-reject" class="btn-secondary"><Icon name="tabler:x" class="size-5" aria-hidden="true" />رد کردن</button>
+              </div>
+            </div>
+          </div>
+
+          <div data-ag-panel="prompts" class="hidden space-y-4">
+            <div><label class={label} for="ag-rules">قواعد محتوای Agent (src/content/voice/rules.md)</label><textarea id="ag-rules" rows="8" class="field" dir="auto"></textarea></div>
+            <button type="button" id="ag-rules-save" class="btn-primary"><Icon name="tabler:check" class="size-5" aria-hidden="true" />ذخیرهٔ قواعد</button>
+            <div>
+              <label class={label} for="ag-prompt-pick">پیش‌نمایش پرامپت‌ها (همان‌هایی که Agent به مدل می‌دهد؛ با قواعد و لحن فعلی)</label>
+              <select id="ag-prompt-pick" class="field">
+                <option value="plan">طرح مقاله</option>
+                <option value="section">نوشتن یک بخش</option>
+                <option value="summary">خلاصهٔ ابتدای مقاله</option>
+                <option value="faq">پرسش‌های متداول</option>
+                <option value="repair">ترمیم</option>
+                <option value="enrich">غنی‌سازی</option>
+                <option value="distill">به‌روزرسانی لحن</option>
+              </select>
+            </div>
+            <pre id="ag-prompt-view" class="max-h-96 overflow-auto whitespace-pre-wrap rounded-card border-card bg-surface p-4 text-sm" dir="auto"></pre>
+            <button type="button" id="ag-prompt-copy" class="btn-secondary"><Icon name="tabler:clipboard" class="size-5" aria-hidden="true" />کپی پرامپت</button>
+            <p class="text-sm text-muted">پرامپت‌ها فقط از <code>src/lib/ai-prompts.ts</code> ساخته می‌شوند؛ قواعد و پروفایل شما به آن‌ها افزوده می‌شود.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-roadmap" data-panel class="hidden space-y-5">
+        <h2 class="flex items-center gap-2 text-xl font-bold text-heading"><Icon name="tabler:route" class="size-6" aria-hidden="true" />ویرایشگر مسیر یادگیری</h2>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div><label class={label} for="r-title">عنوان مسیر</label><input id="r-title" class="field" /></div>
+          <div><label class={label} for="r-slug">نشانی (slug انگلیسی)</label><input id="r-slug" class="field" dir="ltr" placeholder="product-design" /></div>
+          <div class="md:col-span-2"><label class={label} for="r-summary">خلاصه (۱۰ تا ۲۰۰ نویسه)</label><textarea id="r-summary" rows="2" class="field"></textarea></div>
+          <div><label class={label} for="r-icon">آیکون Tabler</label><input id="r-icon" class="field" dir="ltr" placeholder="tabler:route" /></div>
+          <div><label class={label} for="r-date">تاریخ</label><input id="r-date" class="field" dir="ltr" /></div>
+          <div><label class={label} for="r-tags">برچسب‌ها (با ویرگول)</label><input id="r-tags" class="field" /></div>
+          <label class="inline-flex items-center gap-2 self-end text-sm"><input id="r-published" type="checkbox" checked /> منتشر شود (وگرنه فقط فایل در مخزن می‌ماند)</label>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div>
+            <div class="mb-2 flex flex-wrap gap-2" role="toolbar" aria-label="ساختار درخت">
+              <button type="button" id="r-add-sibling" class={btn}><Icon name="tabler:plus" class="size-4" aria-hidden="true" />افزودن موضوع</button>
+              <button type="button" id="r-add-child" class={btn}><Icon name="tabler:corner-down-left" class="size-4" aria-hidden="true" />زیرموضوع</button>
+              <button type="button" id="r-up" class={btn} aria-label="بالا"><Icon name="tabler:arrow-up" class="size-4" aria-hidden="true" /></button>
+              <button type="button" id="r-down" class={btn} aria-label="پایین"><Icon name="tabler:arrow-down" class="size-4" aria-hidden="true" /></button>
+              <button type="button" id="r-indent" class={btn} aria-label="تبدیل به زیرموضوع قبلی"><Icon name="tabler:indent-increase" class="size-4" aria-hidden="true" /></button>
+              <button type="button" id="r-outdent" class={btn} aria-label="خروج از زیرموضوع"><Icon name="tabler:indent-decrease" class="size-4" aria-hidden="true" /></button>
+              <button type="button" id="r-delete" class={btn} aria-label="حذف"><Icon name="tabler:trash" class="size-4" aria-hidden="true" /></button>
+            </div>
+            <ul id="r-tree" class="space-y-1.5 text-sm"></ul>
+          </div>
+          <div>
+            <p id="r-node-empty" class="rounded-card border-card bg-surface p-5 text-sm text-muted">یک گره را از درخت انتخاب کنید تا مشخصاتش را ویرایش کنید.</p>
+            <div id="r-node-form" class="hidden space-y-3">
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div><label class={label} for="rn-title">عنوان موضوع</label><input id="rn-title" class="field" /></div>
+                <div><label class={label} for="rn-id">شناسه (انگلیسی)</label><input id="rn-id" class="field" dir="ltr" /></div>
+                <div><label class={label} for="rn-kind">نوع خط</label><select id="rn-kind" class="field"><option value="">پیش‌فرض</option><option value="core">مسیر اصلی</option><option value="optional">اختیاری</option><option value="alt">جایگزین</option></select></div>
+                <div><label class={label} for="rn-status">وضعیت</label><select id="rn-status" class="field"><option value="auto">خودکار (از روی محتوای پیوندشده)</option><option value="planned">برنامه‌ریزی‌شده</option><option value="writing">در حال نوشتن</option><option value="published">منتشر شده</option></select></div>
+                <div class="sm:col-span-2"><label class={label} for="rn-icon">آیکون Tabler (اختیاری)</label><input id="rn-icon" class="field" dir="ltr" placeholder="tabler:bulb" /></div>
+              </div>
+              <div><label class={label} for="rn-summary">خلاصه</label><textarea id="rn-summary" rows="2" class="field"></textarea></div>
+              <div><label class={label} for="rn-body">متن (اختیاری؛ بندها با خط خالی؛ بدون HTML)</label><textarea id="rn-body" rows="4" class="field"></textarea></div>
+              <div><label class={label} for="rn-articles">مقاله‌های مرتبط (slug با ویرگول)</label><input id="rn-articles" class="field" dir="ltr" /><div id="rn-articles-chips" class="mt-2 flex flex-wrap gap-2"></div></div>
+              <div><label class={label} for="rn-projects">پروژه‌های مرتبط (slug با ویرگول)</label><input id="rn-projects" class="field" dir="ltr" /><div id="rn-projects-chips" class="mt-2 flex flex-wrap gap-2"></div></div>
+              <div><label class={label} for="rn-resources">منابع بیرونی (هر خط: برچسب | https://…)</label><textarea id="rn-resources" rows="3" class="field" dir="ltr"></textarea></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div><h3 class="mb-2 flex items-center gap-2 font-bold text-heading"><Icon name="tabler:eye" class="size-5" aria-hidden="true" />پیش‌نمایش <span id="r-cov" class="text-sm font-normal text-muted"></span></h3><div id="r-preview"></div></div>
+          <div><h3 class="mb-2 flex items-center gap-2 font-bold text-heading"><Icon name="tabler:checklist" class="size-5" aria-hidden="true" />بررسی ساختار</h3><ul id="r-issues" class="space-y-2 text-sm"></ul></div>
+        </div>
+        <div id="r-paste-wrap" class="hidden space-y-2">
+          <label class={label} for="r-paste">پاسخ AI را (YAML) اینجا بچسبانید</label>
+          <textarea id="r-paste" rows="8" class="field" dir="ltr"></textarea>
+          <button type="button" id="r-paste-apply" class={btn}><Icon name="tabler:check" class="size-4" aria-hidden="true" />بارگذاری در ویرایشگر</button>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="r-save-local" class="btn-secondary" hidden data-local-only><Icon name="tabler:device-desktop" class="size-5" aria-hidden="true" />ذخیره در پروژه (روی این کامپیوتر)</button>
+          <button type="button" id="r-publish" class="btn-primary"><Icon name="tabler:brand-github" class="size-5" aria-hidden="true" />انتشار در GitHub</button>
+          <button type="button" id="r-zip" class="btn-secondary"><Icon name="tabler:file-zip" class="size-5" aria-hidden="true" />دانلود zip</button>
+          <button type="button" id="r-copy-ai" class="btn-secondary"><Icon name="tabler:copy" class="size-5" aria-hidden="true" />کپی پرامپت برای AI</button>
+          <button type="button" id="r-paste-toggle" class="btn-secondary"><Icon name="tabler:clipboard" class="size-5" aria-hidden="true" />چسباندن YAML</button>
+        </div>
+      </div>
+
+      <!-- پروژه -->
+      <div id="panel-project" data-panel class="hidden space-y-5">
+        <h2 class="flex items-center gap-2 text-xl font-bold text-heading"><Icon name="tabler:device-gamepad-2" class="size-6" aria-hidden="true" />افزودن پروژه</h2>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div><label class={label} for="p-folder">پوشهٔ پروژه</label><input id="p-folder" type="file" {...{ webkitdirectory: true }} multiple class="field" /></div>
+          <div><label class={label} for="p-zip">یا فایل zip پروژه</label><input id="p-zip" type="file" accept=".zip,application/zip" class="field" /></div>
+        </div>
+        <ul id="p-issues" class="space-y-2 text-sm"></ul>
+        <div class="grid gap-4 md:grid-cols-2">
+          <div><label class={label} for="p-title">عنوان</label><input id="p-title" class="field" /></div>
+          <div><label class={label} for="p-slug">نشانی (slug انگلیسی)</label><input id="p-slug" class="field" dir="ltr" /></div>
+          <div class="md:col-span-2"><label class={label} for="p-summary">خلاصه (۱۰ تا ۲۰۰ نویسه)</label><textarea id="p-summary" rows="2" class="field"></textarea></div>
+          <div><label class={label} for="p-kind">نوع</label><select id="p-kind" class="field"><option value="game">بازی</option><option value="tool">ابزار</option><option value="simulation">شبیه‌سازی</option><option value="prototype">نمونهٔ اولیه</option><option value="other">پروژه</option></select></div>
+          <div><label class={label} for="p-stage">مرحله</label><select id="p-stage" class="field"><option value="ready">آماده</option><option value="beta">آزمایشی</option><option value="prototype">نمونهٔ اولیه</option></select></div>
+          <div><label class={label} for="p-tags">برچسب‌ها (با ویرگول)</label><input id="p-tags" class="field" /></div>
+          <div><label class={label} for="p-date">تاریخ</label><input id="p-date" class="field" dir="ltr" /></div>
+          <div><label class={label} for="p-embed-type">نحوهٔ اجرا</label><select id="p-embed-type" class="field"><option value="local">فایل‌های خودم (پوشه/zip)</option><option value="external">سایت مستقل (آدرس)</option><option value="none">فقط معرفی، بدون اجرا</option></select></div>
+          <div><label class={label} for="p-url">آدرس سایت مستقل (https)</label><input id="p-url" class="field" dir="ltr" /></div>
+          <div><label class={label} for="p-height">ارتفاع پنجرهٔ اجرا (پیکسل)</label><input id="p-height" type="number" class="field" dir="ltr" value="640" /></div>
+          <div><label class={label} for="p-sandbox">سطح ایزوله</label><select id="p-sandbox" class="field"><option value="">خودکار (فایل خودم: trusted، بیرونی: strict)</option><option value="trusted">trusted (allow-same-origin)</option><option value="strict">strict</option></select></div>
+          <div class="md:col-span-2"><label class={label} for="p-links">پیوندها (هر خط: برچسب | https://…)</label><textarea id="p-links" rows="2" class="field" dir="ltr"></textarea></div>
+          <div><label class={label} for="p-cover">تصویر شاخص (اختیاری)</label><input id="p-cover" type="file" accept="image/*" class="field" /></div>
+          <div><label class={label} for="p-cover-alt">متن جایگزین تصویر</label><input id="p-cover-alt" class="field" /></div>
+        </div>
+        <label class="inline-flex items-center gap-2 text-sm"><input id="p-featured" type="checkbox" /> پروژهٔ شاخص (اول فهرست)</label>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="p-save-local" class="btn-secondary" hidden data-local-only><Icon name="tabler:device-desktop" class="size-5" aria-hidden="true" />ذخیره در پروژه (روی این کامپیوتر)</button>
+          <button type="button" id="p-publish" class="btn-primary"><Icon name="tabler:brand-github" class="size-5" aria-hidden="true" />انتشار در GitHub</button>
+          <button type="button" id="p-zip-out" class="btn-secondary"><Icon name="tabler:file-zip" class="size-5" aria-hidden="true" />دانلود zip آمادهٔ commit</button>
+        </div>
+      </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</PageLayout>
+
+<script>
+  import '../client/app';
+</script>

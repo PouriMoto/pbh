@@ -1,0 +1,104 @@
+---
+import { Icon } from 'astro-icon/components';
+import PageLayout from '~/layouts/PageLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import ComingSoon from '~/components/ComingSoon.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { breadcrumbSchema } from '~/lib/jsonld';
+import { bySlug, statusOf } from '~/config/sections';
+import { assertRoadmaps, loadContentIndex, loadManualGraph } from '~/lib/graph/load';
+import { buildNetwork, layoutNetwork, type NetKind } from '~/lib/graph/network';
+import { getPermalink } from '~/lib/permalinks';
+
+const s = bySlug('network')!;
+const soon = statusOf(s) === 'soon';
+let nodes: ReturnType<typeof layoutNetwork> = [];
+let edges: Array<{ source: string; target: string; type: string }> = [];
+// ورودی دستی (graph.yaml) همیشه اعتبارسنجی می‌شود، حتی وقتی نقشه هنوز «به‌زودی» است
+const { published } = assertRoadmaps();
+const { articles, projects, ctx } = loadContentIndex();
+const net = buildNetwork({ articles, projects, roadmaps: published, ctx, manual: loadManualGraph() });
+if (net.problems.length) throw new Error('graph.yaml خطا دارد:\n' + net.problems.map((p) => `  - ${p}`).join('\n'));
+if (!soon) {
+  nodes = layoutNetwork(net.nodes, net.edges);
+  edges = net.edges;
+}
+const pos = new Map(nodes.map((n) => [n.id, n]));
+const meta: Record<NetKind, { label: string; fill: string; r: number; icon: string }> = {
+  article: { label: 'مقاله', fill: 'var(--pbh-brand)', r: 11, icon: 'tabler:article' },
+  project: { label: 'پروژه', fill: 'var(--pbh-accent)', r: 13, icon: 'tabler:device-gamepad-2' },
+  topic: { label: 'موضوع مسیر', fill: 'var(--pbh-tint)', r: 9, icon: 'tabler:route' },
+  roadmap: { label: 'مسیر یادگیری', fill: 'var(--pbh-text)', r: 17, icon: 'tabler:map-2' },
+  skill: { label: 'مهارت', fill: 'var(--pbh-muted)', r: 9, icon: 'tabler:bulb' },
+  tool: { label: 'ابزار', fill: 'var(--pbh-muted)', r: 9, icon: 'tabler:tool' },
+  concept: { label: 'مفهوم', fill: 'var(--pbh-muted)', r: 9, icon: 'tabler:atom' },
+  person: { label: 'فرد', fill: 'var(--pbh-muted)', r: 9, icon: 'tabler:user' },
+};
+const cut = (t: string) => ([...t].length > 22 ? [...t].slice(0, 21).join('') + '…' : t);
+const metadata = { title: s.title, description: s.description, ...(soon ? { robots: { index: false, follow: true } } : {}) };
+const kindsPresent = [...new Set(nodes.map((n) => n.kind))] as NetKind[];
+---
+
+<PageLayout metadata={metadata}>
+  <StructuredData slot="head" schema={breadcrumbSchema([{ name: 'خانه', path: '/' }, { name: s.title, path: '/network/' }])} />
+  <PageHeader title={s.title} summary={s.summary} icon={s.icon} badge={soon ? 'به‌زودی' : undefined} crumbs={[{ text: 'خانه', href: getPermalink('/') }, { text: s.title }]} />
+  <div class="mx-auto max-w-5xl px-4 pb-16 sm:px-6 md:pb-24">
+    {
+      soon ? (
+        <ComingSoon section={s} />
+      ) : (
+        <div data-net>
+          <div class="mb-4 flex flex-wrap items-center gap-4">
+            <label class="sr-only" for="net-q">جست‌وجو در گره‌ها</label>
+            <input id="net-q" data-net-search class="field !w-64" placeholder="جست‌وجو در گره‌ها…" />
+            <ul class="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted" aria-label="راهنمای رنگ‌ها">
+              {kindsPresent.map((k) => (
+                <li class="inline-flex items-center gap-1.5"><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" style={`fill:${meta[k].fill};stroke:var(--pbh-border)`} /></svg>{meta[k].label}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="overflow-x-auto rounded-card border-card bg-surface">
+            <svg class="net-svg mx-auto block min-w-[640px] w-full" viewBox="0 0 1000 700" role="group" aria-label="نقشهٔ ارتباط‌ها">
+              {edges.map((e) => {
+                const a = pos.get(e.source);
+                const b = pos.get(e.target);
+                return a && b ? <line class="net-link" x1={a.x} y1={a.y} x2={b.x} y2={b.y} data-s={e.source} data-t={e.target} /> : null;
+              })}
+              {nodes.map((n) => {
+                const m = meta[n.kind];
+                const inner = (
+                  <>
+                    <circle cx={n.x} cy={n.y} r={m.r} style={`fill:${m.fill}`} />
+                    <text x={n.x} y={n.y! + m.r + 14} text-anchor="middle">{cut(n.title)}</text>
+                  </>
+                );
+                return n.href ? (
+                  <a class="net-node" data-id={n.id} data-title={n.title} href={n.external ? n.href : getPermalink(n.href)} rel={n.external ? 'noopener' : undefined} aria-label={`${m.label}: ${n.title}`}>{inner}</a>
+                ) : (
+                  <g class="net-node" data-id={n.id} data-title={n.title}>{inner}</g>
+                );
+              })}
+            </svg>
+          </div>
+          <details class="mt-6 rounded-card border-card bg-surface p-4">
+            <summary class="cursor-pointer font-bold text-heading">فهرست متنی همهٔ گره‌ها</summary>
+            {kindsPresent.map((k) => (
+              <section class="mt-4">
+                <h2 class="mb-2 flex items-center gap-2 text-base font-bold text-heading"><Icon name={meta[k].icon} class="size-4" aria-hidden="true" />{meta[k].label}</h2>
+                <ul class="list-disc ps-5">
+                  {nodes.filter((n) => n.kind === k).map((n) => (
+                    <li>{n.href ? <a class="text-primary underline underline-offset-4" href={n.external ? n.href : getPermalink(n.href)}>{n.title}</a> : n.title}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </details>
+        </div>
+      )
+    }
+  </div>
+</PageLayout>
+
+<script>
+  import '../../client/graph-view';
+</script>

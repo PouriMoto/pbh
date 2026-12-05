@@ -1,0 +1,65 @@
+---
+import { Icon } from 'astro-icon/components';
+import { SITE } from 'site:config';
+import { getHomePermalink } from '~/lib/permalinks';
+
+interface Link {
+  text?: string;
+  href?: string;
+  ariaLabel?: string;
+  icon?: string;
+}
+
+export interface Props {
+  links?: Array<Link>;
+  socialLinks?: Array<Link>;
+  footNote?: string;
+  theme?: string;
+}
+
+const { socialLinks = [], links = [], footNote = '', theme = 'light' } = Astro.props;
+---
+
+<footer class:list={[{ dark: theme === 'dark' }, 'relative border-t border-line not-prose bg-surface/50']}>
+  <div class="relative mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 sm:px-6">
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <a class="inline-block font-display text-2xl text-heading" href={getHomePermalink()}>{SITE?.name}</a>
+      {
+        links.length > 0 && (
+          <nav aria-label="پیوندهای پایین صفحه">
+            <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {links.map(({ text, href }) => (
+                <li>
+                  <a class="text-muted underline-offset-4 hover:text-default hover:underline" href={href}>
+                    {text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </div>
+    <div class="flex flex-col gap-3 border-t border-line pt-5 md:flex-row md:items-center md:justify-between">
+      <div class="text-sm text-muted"><Fragment set:html={footNote} /></div>
+      {
+        socialLinks.length > 0 && (
+          <ul class="flex gap-1">
+            {socialLinks.map(({ ariaLabel, href, icon }) => (
+              <li>
+                <a
+                  class="inline-flex items-center rounded-tile p-2.5 text-muted hover:bg-line/50 hover:text-default"
+                  aria-label={ariaLabel}
+                  href={href}
+                  rel="noopener"
+                >
+                  {icon && <Icon name={icon} class="size-5" aria-hidden="true" />}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+</footer>

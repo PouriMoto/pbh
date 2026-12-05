@@ -1,0 +1,17 @@
+---
+import { Icon } from 'astro-icon/components';
+export interface Props {
+  status: 'planned' | 'writing' | 'published';
+  small?: boolean;
+}
+const { status, small = false } = Astro.props;
+const map = {
+  published: { label: 'منتشر شده', icon: 'tabler:circle-check', cls: 'bg-tint text-primary border-primary' },
+  writing: { label: 'در حال نوشتن', icon: 'tabler:pencil', cls: 'bg-gold text-on-gold border-transparent' },
+  planned: { label: 'برنامه‌ریزی‌شده', icon: 'tabler:clock', cls: 'text-muted border-line border-dashed' },
+}[status];
+---
+
+<span class:list={['inline-flex items-center gap-1 rounded-control border px-2.5 py-0.5', small ? 'text-xs' : 'text-sm', map.cls]}>
+  <Icon name={map.icon} class="size-3.5 shrink-0" aria-hidden="true" />{map.label}
+</span>

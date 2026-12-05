@@ -1,0 +1,69 @@
+---
+// جاسازی بازی/ابزار: تا کاربر دکمهٔ «اجرا» را نزند هیچ iframe یا درخواستی ساخته نمی‌شود.
+import { Icon } from 'astro-icon/components';
+
+export interface Props {
+  slug?: string;
+  title: string;
+  type: 'local' | 'external' | 'none';
+  path?: string;
+  url?: string;
+  height?: number;
+  sandbox?: 'trusted' | 'strict';
+  cover?: string;
+}
+const { slug = '', title, type, path = 'index.html', url, height = 640, sandbox, cover } = Astro.props;
+const src = type === 'external' ? url : type === 'local' ? `/play/${slug}/${path.replace(/^\/+/, '')}` : undefined;
+const mode = sandbox ?? (type === 'local' ? 'trusted' : 'strict');
+const sandboxAttr =
+  mode === 'trusted'
+    ? 'allow-scripts allow-same-origin allow-pointer-lock allow-forms'
+    : 'allow-scripts allow-popups allow-pointer-lock allow-forms';
+---
+
+{
+  src && (
+    <pbh-embed data-src={src} data-sandbox={sandboxAttr} data-title={title} data-height={height}>
+      <div
+        class="relative flex w-full flex-col items-center justify-center gap-4 overflow-hidden rounded-card border-card bg-surface p-6 text-center"
+        style={`min-height:${Math.min(height, 420)}px`}
+        data-poster
+      >
+        {cover && <img src={cover} alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover opacity-30" />}
+        <p class="relative text-lg font-bold text-heading">{title}</p>
+        <button type="button" data-run class="btn-primary relative">
+          <Icon name="tabler:player-play" class="size-5 shrink-0" aria-hidden="true" />
+          اجرا
+        </button>
+        {type === 'external' && (
+          <p class="relative max-w-md text-sm text-muted text-pretty">با زدن «اجرا» صفحه‌ای از سایت دیگری (<span dir="ltr">{new URL(src).hostname}</span>) بارگذاری می‌شود.</p>
+        )}
+        <a href={src} target="_blank" rel="noopener" class="relative inline-flex items-center gap-1.5 text-sm text-primary underline underline-offset-4">
+          <Icon name="tabler:external-link" class="size-4" aria-hidden="true" />
+          باز کردن در صفحهٔ جدا
+        </a>
+      </div>
+    </pbh-embed>
+  )
+}
+
+<script>
+  class PbhEmbed extends HTMLElement {
+    connectedCallback() {
+      const btn = this.querySelector('[data-run]');
+      btn?.addEventListener('click', () => {
+        const f = document.createElement('iframe');
+        f.setAttribute('sandbox', this.dataset.sandbox || 'allow-scripts');
+        f.setAttribute('allow', 'fullscreen');
+        f.setAttribute('referrerpolicy', 'no-referrer');
+        f.title = this.dataset.title || '';
+        f.src = this.dataset.src || '';
+        f.className = 'w-full rounded-card border-card bg-white';
+        f.style.height = `${this.dataset.height || 640}px`;
+        f.setAttribute('loading', 'lazy');
+        this.replaceChildren(f);
+      });
+    }
+  }
+  if (!customElements.get('pbh-embed')) customElements.define('pbh-embed', PbhEmbed);
+</script>

@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import PageLayout from '~/layouts/PageLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { breadcrumbSchema } from '~/lib/jsonld';
+import { bySlug } from '~/config/sections';
+import { education } from '~/config/site';
+import { getPermalink } from '~/lib/permalinks';
+
+import sharif from '~/assets/images/uni/sharif.png';
+import amirkabir from '~/assets/images/uni/amirkabir.svg';
+
+const s = bySlug('about/education')!;
+const metadata = { title: s.title, description: s.description };
+const logos: Record<string, { src: any; alt: string }> = {
+  sharif: { src: sharif, alt: 'نشان دانشگاه صنعتی شریف' },
+  amirkabir: { src: amirkabir, alt: 'نشان دانشگاه صنعتی امیرکبیر' },
+};
+---
+
+<PageLayout metadata={metadata}>
+  <StructuredData
+    slot="head"
+    schema={breadcrumbSchema([
+      { name: 'خانه', path: '/' },
+      { name: 'دربارهٔ من', path: '/about/' },
+      { name: s.title, path: '/about/education/' },
+    ])}
+  />
+  <PageHeader
+    title={s.title}
+    summary={s.summary}
+    icon={s.icon}
+    crumbs={[
+      { text: 'خانه', href: getPermalink('/') },
+      { text: 'دربارهٔ من', href: getPermalink('/about/') },
+      { text: s.title },
+    ]}
+  />
+
+  <div class="mx-auto max-w-5xl px-4 pb-16 sm:px-6 md:pb-24">
+    <ol class="grid gap-5 md:grid-cols-2">
+      {
+        education.map((e) => {
+          const logo = logos[e.logo];
+          return (
+            <li class="flex items-center gap-5 rounded-card border-card bg-surface p-5">
+              <span class="flex size-24 shrink-0 items-center justify-center rounded-card bg-white p-2 ring-1 ring-line">
+                {e.logo === 'sharif' ? (
+                  <Image src={logo.src} alt={logo.alt} width={192} height={192} class="size-full object-contain" />
+                ) : (
+                  <img src={logo.src.src ?? logo.src} alt={logo.alt} width="80" height="97" class="h-full w-auto object-contain" loading="lazy" />
+                )}
+              </span>
+              <div>
+                <h2 class="text-lg font-bold text-heading">{e.degree}</h2>
+                <p class="text-default">{e.field}</p>
+                <p class="mt-1 text-sm text-muted">{e.institution}</p>
+                <p class="text-sm text-muted text-right" dir="ltr" lang="en">{e.institutionEn}</p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+    <p class="mt-8 text-sm text-muted">
+      علایق من: بازی‌وارسازی، یادگیری تعاملی، طراحی محصولات دیجیتال، مالی، تحلیل بازار و هوش مصنوعی. ابزارهای تحلیل بازار هنوز شروع نشده‌اند و فقط مسیر آینده‌اند.
+    </p>
+  </div>
+</PageLayout>

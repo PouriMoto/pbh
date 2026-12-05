@@ -1,0 +1,75 @@
+---
+import { getCollection } from 'astro:content';
+import { Icon } from 'astro-icon/components';
+import PageLayout from '~/layouts/PageLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import GameEmbed from '~/components/GameEmbed.astro';
+import ArticleCard from '~/components/ArticleCard.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { breadcrumbSchema, projectSchema } from '~/lib/jsonld';
+import { faDate, kindLabels, stageLabels } from '~/lib/format';
+import { getPermalink } from '~/lib/permalinks';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', (p) => p.data.published && p.data.showInPortfolio);
+  const articles = await getCollection('articles', (a) => !a.data.draft);
+  return projects.map((p) => ({
+    params: { slug: p.id },
+    props: { project: p, mentions: articles.filter((a) => a.data.related.includes(p.id)).sort((x, y) => y.data.date.getTime() - x.data.date.getTime()) },
+  }));
+}
+const { project, mentions } = Astro.props;
+const d = project.data;
+const k = kindLabels[d.kind] ?? kindLabels.other;
+const metadata = {
+  title: d.title,
+  description: d.summary,
+  ...(d.cover ? { openGraph: { images: [{ url: d.cover, width: 1200, height: 630 }] } } : {}),
+};
+---
+
+<PageLayout metadata={metadata}>
+  <StructuredData slot="head" schema={[breadcrumbSchema([{ name: 'خانه', path: '/' }, { name: 'پروژه‌ها', path: '/projects/' }, { name: d.title, path: `/projects/${project.id}/` }]), projectSchema(project.id, d)]} />
+  <PageHeader title={d.title} summary={d.summary} icon={k.icon} crumbs={[{ text: 'خانه', href: getPermalink('/') }, { text: 'پروژه‌ها', href: getPermalink('/projects/') }, { text: d.title }]} />
+
+  <div class="mx-auto max-w-5xl space-y-10 px-4 pb-16 sm:px-6 md:pb-24">
+    <ul class="flex flex-wrap items-center gap-3 text-sm text-muted">
+      <li class="inline-flex items-center gap-1.5 rounded-control border-card px-3 py-1"><Icon name={k.icon} class="size-4" aria-hidden="true" />{k.label}</li>
+      {d.stage !== 'ready' && <li class="rounded-control bg-gold px-3 py-1 text-on-gold">{stageLabels[d.stage]}</li>}
+      <li class="inline-flex items-center gap-1.5"><Icon name="tabler:calendar" class="size-4" aria-hidden="true" /><time datetime={d.date.toISOString().slice(0, 10)}>{faDate(d.date)}</time></li>
+      {d.tags.map((t) => <li class="inline-flex items-center gap-1.5"><Icon name="tabler:tag" class="size-4" aria-hidden="true" />{t}</li>)}
+    </ul>
+
+    {
+      d.embed.type !== 'none' ? (
+        <GameEmbed slug={project.id} title={d.title} type={d.embed.type} path={d.embed.path} url={d.embed.url} height={d.embed.height} sandbox={d.embed.sandbox} cover={d.cover} />
+      ) : (
+        d.cover && <img src={d.cover} alt={d.coverAlt ?? ''} width="1200" height="630" class="w-full rounded-card border-card object-cover" />
+      )
+    }
+
+    {
+      d.links.length > 0 && (
+        <section aria-labelledby="links">
+          <h2 id="links" class="mb-3 text-xl font-bold text-heading">پیوندها</h2>
+          <ul class="flex flex-wrap gap-3">
+            {d.links.map((l) => (
+              <li>
+                <a href={l.url} rel="noopener" class="btn-secondary py-2"><Icon name="tabler:external-link" class="size-5 shrink-0" aria-hidden="true" />{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      mentions.length > 0 && (
+        <section aria-labelledby="mentions">
+          <h2 id="mentions" class="mb-3 text-xl font-bold text-heading">مقاله‌های مرتبط</h2>
+          <ul class="grid gap-5 sm:grid-cols-2">{mentions.map((a) => <ArticleCard slug={a.id} {...a.data} headingLevel={3} />)}</ul>
+        </section>
+      )
+    }
+  </div>
+</PageLayout>

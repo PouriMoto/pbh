@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import PageLayout from '~/layouts/PageLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import AiLibraryCard from '~/components/AiLibraryCard.astro';
+import ComingSoon from '~/components/ComingSoon.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { Icon } from 'astro-icon/components';
+import { breadcrumbSchema, itemListSchema } from '~/lib/jsonld';
+import { bySlug } from '~/config/sections';
+import { getPermalink } from '~/lib/permalinks';
+import { KIND_META, KIND_ORDER, libraryPath } from '~/lib/ai-library';
+
+const s = bySlug('ai-library')!;
+const items = (await getCollection('ai-library', (i) => i.data.published)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const soon = items.length === 0;
+const groups = KIND_ORDER.map((kind) => ({ kind, meta: KIND_META[kind], items: items.filter((i) => i.data.kind === kind) })).filter((g) => g.items.length > 0);
+const metadata = { title: s.title, description: s.description, ...(soon ? { robots: { index: false, follow: true } } : {}) };
+---
+
+<PageLayout metadata={metadata}>
+  <StructuredData
+    slot="head"
+    schema={[
+      breadcrumbSchema([{ name: 'خانه', path: '/' }, { name: s.title, path: '/ai-library/' }]),
+      ...(soon ? [] : [itemListSchema(s.title, items.map((i) => ({ name: i.data.title, path: libraryPath(i.id) })))]),
+    ]}
+  />
+  <PageHeader title={s.title} summary={s.summary} icon={s.icon} badge={soon ? 'پیش‌نمایش dev' : undefined} crumbs={[{ text: 'خانه', href: getPermalink('/') }, { text: s.title }]} />
+  <div class="mx-auto max-w-5xl px-4 pb-16 sm:px-6 md:pb-24">
+    {
+      soon ? (
+        <ComingSoon section={s} />
+      ) : (
+        <>
+          <p class="mb-8 flex items-start gap-2 text-sm text-muted text-pretty">
+            <Icon name="tabler:info-circle" class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>پرامپت‌ها و مهارت‌ها را کپی کنید و در هر چت هوش مصنوعی بگذارید؛ نتیجه به مدل بستگی دارد و بهتر است خروجی را خودتان بخوانید. مدل‌ها فقط معرفی‌اند و لینک به منبع اصلی دارند.</span>
+          </p>
+          {groups.map((g) => (
+            <section class="mb-12" aria-labelledby={`g-${g.kind}`}>
+              <h2 id={`g-${g.kind}`} class="mb-1 flex items-center gap-2 text-2xl font-bold text-heading">
+                <Icon name={g.meta.icon} class="size-6" aria-hidden="true" />
+                {g.meta.plural}
+              </h2>
+              <p class="mb-5 text-sm text-muted">{g.meta.blurb}</p>
+              <ul class="grid gap-5 sm:grid-cols-2">
+                {g.items.map((i) => <AiLibraryCard slug={i.id} title={i.data.title} summary={i.data.summary} kind={i.data.kind} tags={i.data.tags} generatedBy={i.data.generatedBy} model={i.data.model} />)}
+              </ul>
+            </section>
+          ))}
+        </>
+      )
+    }
+  </div>
+</PageLayout>

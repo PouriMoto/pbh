@@ -1,0 +1,14 @@
+title: "ابزار آزمایشی"
+summary: "یک ابزار آزمایشی که از یک سایت مستقل بارگذاری می‌شود."
+kind: tool
+stage: ready
+tags: ["آزمون"]
+date: 2026-10-21
+embed:
+  type: external
+  url: "https://example.org/app"
+  height: 600
+links: []
+showInPortfolio: true
+featured: false
+published: true

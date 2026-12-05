@@ -1,0 +1,64 @@
+---
+import { Icon } from 'astro-icon/components';
+
+export interface Props {
+  /** متن دقیقی که کپی می‌شود (در صفحه با escape درج می‌شود؛ هیچ HTML خامی نیست) */
+  text: string;
+  label?: string;
+}
+const { text, label = 'متن قابل کپی' } = Astro.props;
+// ابتدا و انتهای خط‌های خالی کپی نشود؛ داخل متن هیچ تغییری نمی‌کند
+const clean = text.replace(/^\s*\n/, '').replace(/\s+$/, '');
+---
+
+<div data-copybox class="my-6 overflow-hidden rounded-card border-card bg-surface shadow-card">
+  <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+    <span class="inline-flex items-center gap-2 text-sm font-medium text-heading"><Icon name="tabler:file-text" class="size-4" aria-hidden="true" />{label}</span>
+    <button type="button" data-copy hidden class="btn-secondary py-1.5 px-3 text-sm">
+      <Icon name="tabler:copy" class="size-4" aria-hidden="true" /><span data-copy-label>کپی متن</span>
+    </button>
+  </div>
+  <pre data-copy-source dir="auto" tabindex="0" aria-label={label} class="m-0 max-h-[32rem] overflow-auto whitespace-pre-wrap break-words bg-transparent p-4 text-sm leading-8 text-default [font-family:inherit]">{clean}</pre>
+  <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+</div>
+
+<script>
+  // بدون JS دکمه دیده نمی‌شود و متن همچنان قابل انتخاب است
+  document.querySelectorAll<HTMLElement>('[data-copybox]').forEach((box) => {
+    const btn = box.querySelector<HTMLButtonElement>('[data-copy]');
+    const src = box.querySelector<HTMLElement>('[data-copy-source]');
+    const status = box.querySelector<HTMLElement>('[data-copy-status]');
+    const lab = box.querySelector<HTMLElement>('[data-copy-label]');
+    if (!btn || !src) return;
+    btn.hidden = false;
+    const done = (ok: boolean) => {
+      const msg = ok ? 'کپی شد' : 'کپی خودکار ممکن نشد؛ متن را انتخاب و دستی کپی کنید';
+      if (lab) lab.textContent = ok ? 'کپی شد' : 'دستی کپی کنید';
+      if (status) status.textContent = msg;
+      setTimeout(() => {
+        if (lab) lab.textContent = 'کپی متن';
+      }, 2500);
+    };
+    btn.addEventListener('click', async () => {
+      const text = src.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+        done(true);
+      } catch {
+        // جایگزین برای مرورگرهای بدون Clipboard API
+        const sel = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(src);
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch {
+          ok = false;
+        }
+        done(ok);
+      }
+    });
+  });
+</script>

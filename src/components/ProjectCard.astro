@@ -1,0 +1,59 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getPermalink } from '~/lib/permalinks';
+import { kindLabels, stageLabels } from '~/lib/format';
+
+export interface Props {
+  slug: string;
+  title: string;
+  summary: string;
+  kind: string;
+  stage: string;
+  tags?: string[];
+  cover?: string;
+  headingLevel?: 2 | 3;
+  coverAlt?: string;
+}
+const { slug, title, summary, kind, stage, tags = [], cover, coverAlt = '', headingLevel = 2 } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
+const k = kindLabels[kind] ?? kindLabels.other;
+---
+
+<li>
+  <a
+    href={getPermalink(`/projects/${slug}/`)}
+    class="group flex h-full flex-col overflow-hidden rounded-card border-card bg-surface shadow-card transition hover:border-primary hover:shadow-pop"
+  >
+    {
+      cover ? (
+        <img src={cover} alt={coverAlt} loading="lazy" decoding="async" width="640" height="360" class="aspect-video w-full object-cover" />
+      ) : (
+        <div class="flex aspect-video w-full items-center justify-center bg-gold text-on-gold" aria-hidden="true">
+          <Icon name={k.icon} class="size-14" />
+        </div>
+      )
+    }
+    <div class="flex flex-1 flex-col gap-3 p-5">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="inline-flex items-center gap-1 rounded-control border-card px-2.5 py-1 text-muted">
+          <Icon name={k.icon} class="size-3.5" aria-hidden="true" />{k.label}
+        </span>
+        {stage !== 'ready' && <span class="rounded-control bg-gold px-2.5 py-1 text-on-gold">{stageLabels[stage]}</span>}
+      </div>
+      <H class="text-lg font-bold text-heading group-hover:text-primary">{title}</H>
+      <p class="text-sm text-muted text-pretty">{summary}</p>
+      {
+        tags.length > 0 && (
+          <ul class="mt-auto flex flex-wrap gap-2 pt-1 text-xs text-muted">
+            {tags.map((t) => (
+              <li class="inline-flex items-center gap-1">
+                <Icon name="tabler:tag" class="size-3.5" aria-hidden="true" />
+                {t}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </a>
+</li>

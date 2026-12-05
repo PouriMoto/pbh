@@ -1,0 +1,14 @@
+nodes:
+  - { id: ux, title: "طراحی تجربهٔ کاربر", kind: skill }
+  - { id: gamification, title: "بازی‌وارسازی", kind: concept }
+  - { id: analytics, title: "تحلیل داده", kind: skill }
+  - { id: figma, title: "ابزار طراحی", kind: tool, url: "https://example.org/tool" }
+  - { id: ai, title: "هوش مصنوعی کاربردی", kind: skill }
+  - { id: finance, title: "مالی کاربردی", kind: concept }
+edges:
+  - { from: "article:zz-test-article", to: "manual:ux", type: teaches }
+  - { from: "project:zz-test-game", to: "manual:gamification", type: uses }
+  - { from: "project:zz-test-tool", to: "manual:analytics", type: uses }
+  - { from: "manual:ux", to: "manual:figma", type: uses }
+  - { from: "manual:analytics", to: "manual:ai", type: complements }
+  - { from: "manual:gamification", to: "manual:finance", type: complements }

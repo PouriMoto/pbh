@@ -1,0 +1,19 @@
+---
+import { UI } from 'site:config';
+---
+
+<script is:inline define:vars={{ defaultTheme: UI.theme || 'system' }}>
+  // اعمال تم پیش از اولین رنگ‌آمیزی (جلوگیری از پرش). کلید ذخیره: localStorage.theme
+  (function () {
+    var t = null;
+    try {
+      t = localStorage.theme;
+    } catch (e) {}
+    var dark;
+    if (defaultTheme.endsWith(':only')) dark = defaultTheme.replace(':only', '') === 'dark';
+    else if (t === 'dark' || t === 'light') dark = t === 'dark';
+    else if (defaultTheme !== 'system') dark = defaultTheme === 'dark';
+    else dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', dark);
+  })();
+</script>

@@ -1,0 +1,33 @@
+---
+import { Icon } from 'astro-icon/components';
+import { sections, withUrl, statusOf, shown } from '~/config/sections';
+import { getPermalink } from '~/lib/permalinks';
+
+export interface Props {
+  only?: 'home' | 'all';
+}
+const { only = 'home' } = Astro.props;
+const items = sections.filter((s) => shown(s) && (only === 'all' ? s.nav : s.home));
+---
+
+<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {
+    items.map((s) => (
+      <li>
+        <a
+          href={getPermalink(withUrl(s))}
+          class="group flex h-full flex-col gap-3 rounded-card border-card bg-surface p-5 transition hover:border-primary hover:shadow-pop"
+        >
+          <span class="flex items-center justify-between">
+            <span class="inline-flex size-11 items-center justify-center rounded-tile bg-gold text-on-gold">
+              <Icon name={s.icon} class="size-6" aria-hidden="true" />
+            </span>
+            {statusOf(s) !== 'live' && <span class="rounded-control border-card px-3 py-1 text-xs font-medium text-muted">پیش‌نمایش dev</span>}
+          </span>
+          <span class="text-lg font-bold text-heading group-hover:text-primary">{s.title}</span>
+          <span class="text-sm text-muted text-pretty">{s.summary}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

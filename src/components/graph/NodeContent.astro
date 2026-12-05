@@ -1,0 +1,53 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getPermalink } from '~/lib/permalinks';
+import { kindLabels } from '~/lib/format';
+import type { RmNode, RefCtx } from '~/lib/graph/schema';
+import type { ArticleIdx, ProjectIdx } from '~/lib/graph/load';
+
+export interface Props {
+  node: RmNode;
+  ctx: RefCtx;
+  articles: Map<string, ArticleIdx>;
+  projects: Map<string, ProjectIdx>;
+  headingLevel?: 2 | 3;
+}
+const { node, ctx, articles, projects, headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
+const arts = (node.links?.articles ?? []).map((s) => ({ s, a: articles.get(s), draft: ctx.articles.get(s)?.draft })).filter((x) => x.a && !x.draft);
+const drafts = (node.links?.articles ?? []).filter((s) => ctx.articles.get(s)?.draft).length;
+const projs = (node.links?.projects ?? []).map((s) => ({ s, p: projects.get(s) })).filter((x) => x.p && x.p.published);
+const res = node.links?.resources ?? [];
+const paras = (node.body ?? '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+---
+
+{node.summary && <p class="text-muted text-pretty">{node.summary}</p>}
+{paras.map((p) => <p class="mt-3 text-pretty">{p}</p>)}
+{drafts > 0 && <p class="mt-3 text-sm text-muted">{drafts === 1 ? 'یک مقالهٔ مرتبط' : `${drafts} مقالهٔ مرتبط`} در حال نوشتن است و هنوز منتشر نشده.</p>}
+{
+  (arts.length > 0 || projs.length > 0) && (
+    <>
+      <Fragment set:html={`<${H} class="mt-5 mb-2 font-bold text-heading">از خودم</${H}>`} />
+      <ul class="space-y-2">
+        {arts.map(({ s, a }) => (
+          <li><a href={getPermalink(`/articles/${s}/`)} class="inline-flex items-start gap-2 text-primary underline underline-offset-4"><Icon name="tabler:article" class="mt-1.5 size-4 shrink-0" aria-hidden="true" />{a!.title}</a></li>
+        ))}
+        {projs.map(({ s, p }) => (
+          <li><a href={getPermalink(`/projects/${s}/`)} class="inline-flex items-start gap-2 text-primary underline underline-offset-4"><Icon name={(kindLabels[p!.kind] ?? kindLabels.other).icon} class="mt-1.5 size-4 shrink-0" aria-hidden="true" />{p!.title}</a></li>
+        ))}
+      </ul>
+    </>
+  )
+}
+{
+  res.length > 0 && (
+    <>
+      <Fragment set:html={`<${H} class="mt-5 mb-2 font-bold text-heading">منابع بیرونی</${H}>`} />
+      <ul class="space-y-2">
+        {res.map((r) => (
+          <li><a href={r.url} rel="noopener" class="inline-flex items-start gap-2 text-primary underline underline-offset-4"><Icon name="tabler:external-link" class="mt-1.5 size-4 shrink-0" aria-hidden="true" /><span>{r.label}</span></a></li>
+        ))}
+      </ul>
+    </>
+  )
+}

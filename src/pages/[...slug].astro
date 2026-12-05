@@ -1,0 +1,69 @@
+---
+// صفحه‌های عمومی بخش‌ها: «به‌زودی» (soon) یا محتوای MDX (live، بدون فایل دستی).
+// افزودن/تغییر: src/config/sections.ts + (در صورت live) src/content/pages/<slug>.mdx
+import { Icon } from 'astro-icon/components';
+import PageLayout from '~/layouts/PageLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import Button from '~/components/ui/Button.astro';
+import { breadcrumbSchema } from '~/lib/jsonld';
+import ComingSoon from '~/components/ComingSoon.astro';
+import { sections, statusOf, shown, type Section } from '~/config/sections';
+import { getPermalink } from '~/lib/permalinks';
+
+const mdxPages = import.meta.glob<{ default: any; frontmatter?: Record<string, unknown> }>('/src/content/pages/*.{md,mdx}', { eager: true });
+
+export async function getStaticPaths() {
+  const files = import.meta.glob('/src/content/pages/*.{md,mdx}', { eager: true });
+  const paths: Array<{ params: { slug: string }; props: { section: Section } }> = [];
+  for (const s of sections) {
+    // در انتشار فقط live؛ soon/dev تنها در `npm run dev` ساخته می‌شوند
+    if (!shown(s) || s.custom) continue;
+    if (statusOf(s) === 'live') {
+      if (s.slug.includes('/')) throw new Error(`بخش «${s.slug}» مسیر تودرتو دارد؛ برایش src/pages/${s.slug}.astro بسازید و custom: true بگذارید.`);
+      const has = Object.keys(files).some((f) => f.endsWith(`/${s.slug}.mdx`) || f.endsWith(`/${s.slug}.md`));
+      if (!has) throw new Error(`بخش «${s.slug}» live است ولی src/content/pages/${s.slug}.mdx وجود ندارد (یا custom: true بگذارید).`);
+    }
+    paths.push({ params: { slug: s.slug }, props: { section: s } });
+  }
+  return paths;
+}
+
+const { section: s } = Astro.props as { section: Section };
+const soon = statusOf(s) === 'soon';
+const mod = Object.entries(mdxPages).find(([f]) => f.endsWith(`/${s.slug}.mdx`) || f.endsWith(`/${s.slug}.md`))?.[1];
+const Content = mod?.default;
+
+const metadata = {
+  title: s.title,
+  description: s.description,
+  ...(soon ? { robots: { index: false, follow: true } } : {}),
+};
+---
+
+<PageLayout metadata={metadata}>
+  <StructuredData
+    slot="head"
+    schema={breadcrumbSchema([
+      { name: 'خانه', path: '/' },
+      { name: s.title, path: `/${s.slug}/` },
+    ])}
+  />
+  <PageHeader
+    title={s.title}
+    summary={s.summary}
+    icon={s.icon}
+    badge={soon ? 'به‌زودی' : undefined}
+    crumbs={[{ text: 'خانه', href: getPermalink('/') }, { text: s.title }]}
+  />
+
+  <div class="mx-auto max-w-5xl px-4 pb-16 sm:px-6 md:pb-24">
+    {
+      soon ? (
+        <ComingSoon section={s} />
+      ) : (
+        <div class="prose prose-lg max-w-none">{Content && <Content />}</div>
+      )
+    }
+  </div>
+</PageLayout>

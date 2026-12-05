@@ -1,0 +1,167 @@
+---
+import PageLayout from '~/layouts/PageLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { breadcrumbSchema } from '~/lib/jsonld';
+import { bySlug } from '~/config/sections';
+import { getPermalink } from '~/lib/permalinks';
+import { ratio } from '../../scripts/contrast.mjs';
+import tokens from '../config/tokens.json';
+import logo from '~/assets/brand/logo.svg';
+
+const s = bySlug('brand')!;
+const metadata = { title: s.title, description: s.description };
+const origin = String(import.meta.env.SITE).replace(/\/$/, '');
+
+const labels: Record<string, string> = {
+  bg: 'زمینه',
+  surface: 'کارت',
+  text: 'متن',
+  muted: 'متن کم‌رنگ',
+  brand: 'برند',
+  onBrand: 'متن روی برند',
+  accent: 'طلایی (فقط پس‌زمینه)',
+  onAccent: 'متن روی طلایی',
+  border: 'خط و حاشیه',
+};
+const themeNames: Record<string, string> = { light: 'تم روشن', dark: 'تم تیره' };
+
+const prompt = `برای ساخت صفحه یا پروژه‌ای هم‌خانوادهٔ pbh این راهنمای استایل را رعایت کن:
+- رابط فارسی و راست‌به‌چپ (dir="rtl", lang="fa"). شناسه‌ها و نام فایل‌ها انگلیسی.
+- فونت: Vazir برای همهٔ متن‌ها (وزن‌های ۴۰۰، ۵۰۰ و ۷۰۰). فقط برای نام و تیتر شاخص از Fanavari Bold استفاده کن. فونت خارجی یا CDN ممنوع است.
+- رنگ‌ها را فقط از ${origin}/brand/tokens.css بگیر (متغیرهای --pbh-*). تم روشن پیش‌فرض است و تم تیره با کلاس dark روی <html> فعال می‌شود.
+- رنگ طلایی (--pbh-accent) فقط پس‌زمینه است و متن روی آن --pbh-on-accent. هرگز طلایی را رنگ متن نکن.
+- زرد لوگو (#FED425) فقط برای خود لوگو است.
+- کنتراست همهٔ جفت‌رنگ‌های متن حداقل AA (۴٫۵ به ۱).
+- موبایل‌اول و ریسپانسیو از عرض ۳۲۰ پیکسل. گوشه‌های گرد، سایهٔ ملایم، فاصله‌گذاری سخاوتمند، بدون فاصلهٔ منفی بین حروف فارسی.
+- فقط مالکیت داده و تصویر خودت؛ هیچ اسکریپت یا درخواست شبکه‌ای به دامنهٔ دیگر نزن.`;
+---
+
+<PageLayout metadata={metadata}>
+  <StructuredData
+    slot="head"
+    schema={breadcrumbSchema([
+      { name: 'خانه', path: '/' },
+      { name: s.title, path: '/brand/' },
+    ])}
+  />
+  <PageHeader title={s.title} summary={s.summary} icon={s.icon} crumbs={[{ text: 'خانه', href: getPermalink('/') }, { text: s.title }]} />
+
+  <div class="mx-auto max-w-5xl space-y-14 px-4 pb-16 sm:px-6 md:pb-24">
+    <section aria-labelledby="logo">
+      <h2 id="logo" class="mb-4 text-2xl font-bold text-heading">لوگو</h2>
+      <div class="flex flex-wrap items-center gap-6 rounded-card border-card bg-surface p-6">
+        <img src={logo.src} alt="لوگوی pbh: لبخند زرد روی زمینهٔ سیاه" width="112" height="112" class="size-28 rounded-card" />
+        <p class="max-w-xl text-muted text-pretty">
+          لبخند زرد (<code>{tokens.logo.yellow}</code>) روی سیاه (<code>{tokens.logo.black}</code>). این زرد فقط برای خود لوگو و نشان است، نه برای متن یا دکمه.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="colors">
+      <h2 id="colors" class="mb-4 text-2xl font-bold text-heading">رنگ‌ها</h2>
+      <div class="grid gap-6 md:grid-cols-2">
+        {
+          Object.entries(tokens.themes).map(([name, t]) => (
+            <div class="rounded-card border-card bg-surface p-5">
+              <h3 class="mb-4 text-lg font-bold text-heading">{themeNames[name]}</h3>
+              <ul class="space-y-2">
+                {Object.entries(t).map(([k, v]) => (
+                  <li class="flex items-center gap-3">
+                    <span class="size-9 shrink-0 rounded-tile ring-1 ring-line" style={`background:${v}`} aria-hidden="true" />
+                    <span class="grow text-sm">{labels[k] ?? k}</span>
+                    <code class="text-xs" dir="ltr">{v}</code>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="contrast">
+      <h2 id="contrast" class="mb-2 text-2xl font-bold text-heading">کنتراست (AA)</h2>
+      <p class="mb-4 text-muted">این اعداد هنگام build محاسبه می‌شوند و اگر جفتی از ۴٫۵ پایین‌تر برود، build شکست می‌خورد.</p>
+      <div class="overflow-x-auto rounded-card border-card">
+        <table class="w-full min-w-[32rem] text-sm">
+          <thead class="bg-surface text-start">
+            <tr>
+              <th class="p-3 text-start">جفت</th>
+              <th class="p-3 text-start">تم</th>
+              <th class="p-3 text-start">نسبت</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              Object.entries(tokens.themes).flatMap(([name, t]) =>
+                tokens.pairs.map((p) => {
+                  const r = ratio((t as any)[p.fg], (t as any)[p.bg]);
+                  return (
+                    <tr class="border-t border-line">
+                      <td class="p-3">{p.label}</td>
+                      <td class="p-3">{themeNames[name]}</td>
+                      <td class="p-3" dir="ltr">{r.toFixed(2)} : 1</td>
+                    </tr>
+                  );
+                })
+              )
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="fonts">
+      <h2 id="fonts" class="mb-4 text-2xl font-bold text-heading">فونت‌ها</h2>
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="rounded-card border-card bg-surface p-5">
+          <p class="mb-2 text-sm text-muted">Vazir (متن و تیتر)</p>
+          <p class="text-2xl font-bold">طراحی محصولات دیجیتال</p>
+          <p class="mt-1">ایده را می‌سنجم، می‌سازم و بهتر می‌کنم.</p>
+        </div>
+        <div class="rounded-card border-card bg-surface p-5">
+          <p class="mb-2 text-sm text-muted">Fanavari Bold (نام و تیتر شاخص)</p>
+          <p class="font-display text-3xl">پوریا باقرزاده</p>
+        </div>
+        <div class="rounded-card border-card bg-surface p-5">
+          <p class="mb-2 text-sm text-muted">IRDast Nevis (متن فارسی کوتاه)</p>
+          <p class="font-hand text-3xl">سلام، من</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="files">
+      <h2 id="files" class="mb-4 text-2xl font-bold text-heading">فایل‌های ثابت برای پروژه‌ها</h2>
+      <ul class="space-y-2">
+        <li><a class="text-primary underline underline-offset-4" href="/brand/tokens.css" dir="ltr">{origin}/brand/tokens.css</a></li>
+        <li><a class="text-primary underline underline-offset-4" href="/brand/tokens.json" dir="ltr">{origin}/brand/tokens.json</a></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="prompt">
+      <h2 id="prompt" class="mb-2 text-2xl font-bold text-heading">پرامپت استایل برای هوش مصنوعی</h2>
+      <p class="mb-4 text-muted">این متن را اول درخواست‌تان بدهید تا پروژه‌های تازه با همین هویت ساخته شوند.</p>
+      <div class="relative">
+        <pre id="style-prompt" class="whitespace-pre-wrap [overflow-wrap:anywhere] rounded-card border-card bg-surface p-5 text-sm leading-8" set:text={prompt}></pre>
+        <button type="button" id="copy-prompt" class="btn-secondary mt-3 py-2 px-5 text-sm">کپی پرامپت</button>
+        <span id="copy-status" class="ms-3 text-sm text-muted" role="status"></span>
+      </div>
+    </section>
+  </div>
+</PageLayout>
+
+<script is:inline>
+  (function () {
+    var b = document.getElementById('copy-prompt');
+    if (!b) return;
+    b.addEventListener('click', function () {
+      var t = document.getElementById('style-prompt').textContent;
+      var s = document.getElementById('copy-status');
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(
+        function () { s.textContent = 'کپی شد.'; },
+        function () { s.textContent = 'کپی خودکار ممکن نشد؛ متن را دستی انتخاب کنید.'; }
+      );
+    });
+  })();
+</script>

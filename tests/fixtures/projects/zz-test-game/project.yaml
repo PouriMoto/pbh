@@ -1,0 +1,16 @@
+title: "بازی آزمایشی"
+summary: "یک بازی آزمایشی برای تست جاسازی و فهرست پروژه‌ها."
+kind: game
+stage: beta
+tags: ["آزمون", "بازی"]
+date: 2026-10-20
+embed:
+  type: local
+  path: "index.html"
+  height: 520
+links:
+  - label: "پیوند نمونه"
+    url: "https://example.org/x"
+showInPortfolio: true
+featured: true
+published: true

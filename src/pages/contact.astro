@@ -1,0 +1,64 @@
+---
+import { Icon } from 'astro-icon/components';
+import PageLayout from '~/layouts/PageLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import Email from '~/components/Email.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { breadcrumbSchema } from '~/lib/jsonld';
+import { bySlug } from '~/config/sections';
+import { person } from '~/config/site';
+import { getPermalink } from '~/lib/permalinks';
+
+const s = bySlug('contact')!;
+const metadata = { title: s.title, description: s.description };
+const card = 'flex items-center gap-4 rounded-card border-card bg-surface p-5 transition hover:border-primary';
+const iconBox = 'inline-flex size-12 shrink-0 items-center justify-center rounded-tile bg-primary text-on-primary';
+---
+
+<PageLayout metadata={metadata}>
+  <StructuredData
+    slot="head"
+    schema={breadcrumbSchema([
+      { name: 'خانه', path: '/' },
+      { name: s.title, path: '/contact/' },
+    ])}
+  />
+  <PageHeader title={s.title} summary={s.summary} icon={s.icon} crumbs={[{ text: 'خانه', href: getPermalink('/') }, { text: s.title }]} />
+
+  <div class="mx-auto max-w-5xl px-4 pb-16 sm:px-6 md:pb-24">
+    <p class="mb-8 max-w-2xl text-muted text-pretty">
+      فرم تماس ندارم؛ سریع‌ترین راه، ایمیل یا پیام در تلگرام است.
+    </p>
+    <ul class="grid gap-4 md:grid-cols-2">
+      <li class={card}>
+        <span class={iconBox}><Icon name="tabler:mail" class="size-6" aria-hidden="true" /></span>
+        <div class="min-w-0">
+          <div class="font-bold text-heading">ایمیل</div>
+          <div class="truncate"><Email address={person.email.primary} class="text-primary underline underline-offset-4" /></div>
+        </div>
+      </li>
+      <li class={card}>
+        <span class={iconBox}><Icon name="tabler:brand-telegram" class="size-6" aria-hidden="true" /></span>
+        <div class="min-w-0">
+          <div class="font-bold text-heading">تلگرام</div>
+          <a href={person.social.telegram.url} rel="noopener" class="text-primary underline underline-offset-4" dir="ltr">@{person.social.telegram.handle}</a>
+        </div>
+      </li>
+      <li class={card}>
+        <span class={iconBox}><Icon name="tabler:brand-instagram" class="size-6" aria-hidden="true" /></span>
+        <div class="min-w-0">
+          <div class="font-bold text-heading">اینستاگرام</div>
+          <a href={person.social.instagram.url} rel="noopener" class="text-primary underline underline-offset-4" dir="ltr">@{person.social.instagram.handle}</a>
+        </div>
+      </li>
+      <li class={card}>
+        <span class={iconBox}><Icon name="tabler:school" class="size-6" aria-hidden="true" /></span>
+        <div class="min-w-0">
+          <div class="font-bold text-heading">ایمیل دانشگاهی</div>
+          <div class="truncate"><Email address={person.email.university} class="text-primary underline underline-offset-4" /></div>
+          <div class="text-sm text-muted">ممکن است بعداً بسته شود؛ ایمیل اصلی را ترجیح بدهید.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</PageLayout>

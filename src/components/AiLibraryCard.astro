@@ -1,0 +1,46 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getPermalink } from '~/lib/permalinks';
+import { KIND_META, FAMILY_LABEL, GENERATED_LABEL, libraryPath, type LibraryKind, type ModelFamily } from '~/lib/ai-library';
+
+export interface Props {
+  slug: string;
+  title: string;
+  summary: string;
+  kind: LibraryKind;
+  tags?: string[];
+  generatedBy?: 'human' | 'agent';
+  model?: { provider?: string; family: ModelFamily };
+  headingLevel?: 2 | 3;
+}
+const { slug, title, summary, kind, tags = [], generatedBy = 'human', model, headingLevel = 3 } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
+const k = KIND_META[kind];
+---
+
+<li>
+  <a
+    href={getPermalink(libraryPath(slug))}
+    class="group flex h-full flex-col gap-3 rounded-card border-card bg-surface p-5 shadow-card transition hover:border-primary hover:shadow-pop"
+  >
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="inline-flex items-center gap-1 rounded-control border-card px-2.5 py-1 text-muted"><Icon name={k.icon} class="size-3.5" aria-hidden="true" />{k.label}</span>
+      {model && <span class="rounded-control border-card px-2.5 py-1 text-muted">{FAMILY_LABEL[model.family]}{model.provider ? ` · ${model.provider}` : ''}</span>}
+      {generatedBy === 'agent' && <span class="inline-flex items-center gap-1 rounded-control bg-gold px-2.5 py-1 text-on-gold"><Icon name="tabler:sparkles" class="size-3.5" aria-hidden="true" />{GENERATED_LABEL}</span>}
+    </div>
+    <H class="text-lg font-bold text-heading group-hover:text-primary">{title}</H>
+    <p class="text-sm text-muted text-pretty">{summary}</p>
+    {
+      tags.length > 0 && (
+        <ul class="mt-auto flex flex-wrap gap-2 pt-1 text-xs text-muted">
+          {tags.map((t) => (
+            <li class="inline-flex items-center gap-1">
+              <Icon name="tabler:tag" class="size-3.5" aria-hidden="true" />
+              {t}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </a>
+</li>

@@ -1,0 +1,15 @@
+# demo-sample: نمونهٔ آزمایشی؛ با «npm run demo:off» برداشته می‌شود.
+nodes:
+  - { id: demo-gamification, title: "بازی‌وارسازی", kind: concept }
+  - { id: demo-feedback, title: "بازخورد سریع", kind: skill }
+  - { id: demo-sheet, title: "برگهٔ سنجش", kind: tool, url: "https://example.org/" }
+  - { id: demo-motivation, title: "انگیزهٔ درونی", kind: concept }
+  - { id: demo-habits, title: "عادت‌سازی", kind: concept }
+  - { id: demo-measure, title: "سنجش اثر", kind: skill }
+edges:
+  - { from: "article:demo-article", to: "manual:demo-gamification", type: teaches }
+  - { from: "project:demo-game", to: "manual:demo-feedback", type: uses }
+  - { from: "project:demo-tool", to: "manual:demo-sheet", type: uses }
+  - { from: "article:demo-article", to: "manual:demo-motivation", type: teaches }
+  - { from: "project:demo-game", to: "manual:demo-habits", type: uses }
+  - { from: "topic:demo-roadmap/practice", to: "manual:demo-measure", type: uses }

@@ -1,0 +1,35 @@
+---
+import { Icon } from 'astro-icon/components';
+import Button from '~/components/ui/Button.astro';
+import { getPermalink } from '~/lib/permalinks';
+import type { Section } from '~/config/sections';
+
+export interface Props {
+  section: Section;
+}
+const { section: s } = Astro.props;
+---
+
+<div class="rounded-card border-card bg-surface p-6 md:p-8">
+  <p class="text-lg font-medium text-heading">این بخش هنوز منتشر نشده است.</p>
+  <p class="mt-2 text-muted text-pretty">چیزی در این صفحه ساخته یا منتشر نشده؛ فقط مسیر کار این‌جا نوشته شده است.</p>
+  {
+    s.plans && s.plans.length > 0 && (
+      <>
+        <h2 class="mt-6 mb-3 font-bold text-heading">برنامه (هنوز انجام نشده)</h2>
+        <ul class="space-y-2">
+          {s.plans.map((p) => (
+            <li class="flex gap-3">
+              <Icon name="tabler:circle-dashed" class="mt-1.5 size-5 shrink-0 text-muted" aria-hidden="true" />
+              <span>{p}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+  <div class="mt-8 flex flex-wrap gap-3">
+    <Button variant="primary" text="بازگشت به صفحهٔ اصلی" icon="tabler:home" href={getPermalink('/')} />
+    <Button variant="secondary" text="تماس با من" icon="tabler:mail" href={getPermalink('/contact/')} />
+  </div>
+</div>

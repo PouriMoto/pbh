@@ -1,0 +1,10 @@
+---
+// نشان pbh: لبخند زرد روی مربع سیاه (کاشی گرد) + نام برند با فونت Fanavari
+import { SITE } from 'site:config';
+import logo from '~/assets/favicons/favicon.svg';
+---
+
+<span class="flex items-center gap-2.5">
+  <img src={logo.src} alt="" width="36" height="36" class="size-9 rounded-tile" decoding="async" />
+  <span class="font-display text-2xl leading-none text-heading whitespace-nowrap">{SITE?.name}</span>
+</span>

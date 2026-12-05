@@ -1,0 +1,34 @@
+# نمونهٔ الگو برای مسیر یادگیری؛ با published: false ساخته و منتشر نمی‌شود.
+# مسیر تازه: از Studio (/admin/ ← مسیرها) بسازید یا این فایل را کپی و ویرایش کنید.
+# وضعیت هر گره: auto (از روی محتوای پیوندشده) | planned | writing | published
+#   - published بدون مقاله/پروژهٔ منتشرشده یا متن کافی، build را می‌شکند (قاعدهٔ صداقت).
+# گره‌های سطح اول ستون اصلی‌اند؛ children شاخه‌های کناری (kind: optional | alt | core).
+title: "نمونهٔ مسیر یادگیری"
+summary: "این فقط یک الگوست و منتشر نمی‌شود؛ ساختار یک مسیر را نشان می‌دهد."
+icon: tabler:route
+date: 2026-10-26
+tags: ["نمونه"]
+published: false
+nodes:
+  - id: foundations
+    title: "مبانی"
+    summary: "نقطهٔ شروع مسیر؛ مفاهیم پایه‌ای که بقیه روی آن‌ها بنا می‌شوند."
+    children:
+      - id: vocabulary
+        title: "واژگان پایه"
+        kind: optional
+      - id: history
+        title: "تاریخچهٔ کوتاه"
+        kind: alt
+  - id: practice
+    title: "تمرین"
+    summary: "کار روی نمونه‌های کوچک و واقعی."
+    links:
+      articles: []
+      projects: []
+      resources:
+        - label: "یک منبع بیرونی نمونه"
+          url: "https://example.org/resource"
+  - id: next-level
+    title: "گام بعدی"
+    summary: "عمیق‌تر شدن بعد از تمرین."

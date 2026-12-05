@@ -1,0 +1,85 @@
+{
+  "name": "pbh-site",
+  "version": "0.1.0",
+  "description": "وب‌سایت شخصی و برند pbh (Astro، استاتیک، فارسی و RTL)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "npm run tokens && node scripts/admin-auth.mjs && astro dev",
+    "start": "astro dev",
+    "tokens": "node scripts/tokens.mjs --write",
+    "check:contrast": "node scripts/tokens.mjs --verbose",
+    "build": "node scripts/demo.mjs guard && npm run tokens && node scripts/admin-auth.mjs && astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "new:page": "node scripts/new-page.mjs",
+    "agent": "node agent/cli/main.mjs",
+    "demo:on": "node scripts/demo.mjs on",
+    "demo:off": "node scripts/demo.mjs off",
+    "demo:dev": "node scripts/demo.mjs dev",
+    "test": "node tests/e2e/site.mjs && node tests/unit/graph.mjs && node tests/unit/callouts.mjs && node tests/unit/llms.mjs && node tests/unit/ai-prompts.mjs && node tests/unit/library-file.mjs && node tests/unit/agent.mjs && node tests/e2e/admin.mjs && node tests/e2e/graph.mjs && node tests/e2e/local.mjs && node tests/e2e/library.mjs && node tests/e2e/agent.mjs && node tests/e2e/demo.mjs",
+    "fix:prettier": "prettier -w .",
+    "test:admin": "node tests/e2e/admin.mjs",
+    "test:graph": "node tests/unit/graph.mjs && node tests/e2e/graph.mjs",
+    "test:unit": "node tests/unit/graph.mjs && node tests/unit/callouts.mjs && node tests/unit/llms.mjs && node tests/unit/ai-prompts.mjs && node tests/unit/library-file.mjs && node tests/unit/agent.mjs",
+    "test:e2e": "node tests/e2e/site.mjs",
+    "test:local": "node tests/e2e/local.mjs",
+    "prompts": "node scripts/build-prompts.mjs",
+    "test:library": "node tests/e2e/library.mjs",
+    "test:agent": "node tests/unit/agent.mjs && node tests/e2e/agent.mjs",
+    "test:demo": "node tests/e2e/demo.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.3",
+    "astro": "^7.3.1",
+    "astro-icon": "^1.1.5",
+    "astro-seo": "^1.2.0",
+    "d3-force": "^3.0.0",
+    "limax": "4.2.3",
+    "lodash.merge": "^4.6.2",
+    "marked": "^18.1.1",
+    "unpic": "^4.2.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@astrojs/markdown-remark": "^7.3.0",
+    "@astrojs/mdx": "^8.0.0",
+    "@iconify-json/tabler": "^1.2.38",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/d3-force": "^3.0.10",
+    "@types/js-yaml": "^4.0.9",
+    "@types/lodash.merge": "^4.6.9",
+    "@types/mdx": "^2.0.14",
+    "astro-compress": "^2.4.3",
+    "esbuild": "^0.28.2",
+    "js-yaml": "^4.3.2",
+    "mdast-util-to-string": "^4.0.0",
+    "playwright": "1.56.0",
+    "prettier": "^3.9.6",
+    "prettier-plugin-astro": "^0.14.1",
+    "reading-time": "^1.5.0",
+    "sharp": "^0.35.3",
+    "svgo": "^4.1.0",
+    "tailwind-merge": "^3.6.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "yaml": ">=2.8.3",
+    "astro-compress": {
+      "sharp": "^0.35.3",
+      "svgo": "^4.1.0"
+    },
+    "postcss": {
+      "nanoid": "^3.3.18"
+    },
+    "deepmerge-ts": ">=8.0.2",
+    "fast-uri": "^3.1.6"
+  }
+}

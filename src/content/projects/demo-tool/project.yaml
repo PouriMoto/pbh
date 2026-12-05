@@ -1,0 +1,15 @@
+# نمونهٔ آزمایشی (demo): با «npm run demo:off» برداشته می‌شود.
+title: "نمونه: برگهٔ سنجش پیشرفت"
+summary: "ابزار نمونه برای دیدن کارت و صفحهٔ «ابزارها»؛ بدون جاسازی، فقط معرفی و لینک (حالت embed: none)."
+kind: tool
+stage: prototype
+tags: ["نمونه", "ابزار"]
+date: 2026-11-30
+embed:
+  type: none
+links:
+  - label: "لینک نمونه"
+    url: "https://example.org/"
+showInPortfolio: true
+featured: false
+published: true

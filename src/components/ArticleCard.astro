@@ -1,0 +1,42 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getPermalink } from '~/lib/permalinks';
+import { faDate } from '~/lib/format';
+
+export interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  date: Date;
+  tags?: string[];
+  headingLevel?: 2 | 3;
+}
+const { slug, title, description, date, tags = [], headingLevel = 2 } = Astro.props;
+const H = `h${headingLevel}` as 'h2' | 'h3';
+---
+
+<li>
+  <a
+    href={getPermalink(`/articles/${slug}/`)}
+    class="group flex h-full flex-col gap-3 rounded-card border-card bg-surface p-5 shadow-card transition hover:border-primary hover:shadow-pop"
+  >
+    <span class="inline-flex items-center gap-1.5 text-xs text-muted">
+      <Icon name="tabler:calendar" class="size-4" aria-hidden="true" />
+      <time datetime={date.toISOString().slice(0, 10)}>{faDate(date)}</time>
+    </span>
+    <H class="text-lg font-bold text-heading group-hover:text-primary">{title}</H>
+    <p class="text-sm text-muted text-pretty">{description}</p>
+    {
+      tags.length > 0 && (
+        <ul class="mt-auto flex flex-wrap gap-2 pt-1 text-xs text-muted">
+          {tags.map((t) => (
+            <li class="inline-flex items-center gap-1">
+              <Icon name="tabler:tag" class="size-3.5" aria-hidden="true" />
+              {t}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </a>
+</li>

@@ -1,0 +1,116 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+
+import PageLayout from '~/layouts/PageLayout.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import SectionCards from '~/components/SectionCards.astro';
+import { sections, shown } from '~/config/sections';
+import Button from '~/components/ui/Button.astro';
+import { personSchema, websiteSchema } from '~/lib/jsonld';
+import { person } from '~/config/site';
+import { getPermalink } from '~/lib/permalinks';
+
+import avatar from '~/assets/images/avatar.webp';
+
+const metadata = {
+  title: 'پوریا باقرزاده (pbh) | طراحی محصولات دیجیتال با رویکرد تحلیلی',
+  ignoreTitleTemplate: true,
+};
+
+const pillars = [
+  {
+    icon: 'tabler:layout-dashboard',
+    title: 'طراحی محصولات دیجیتال',
+    text: 'از ایده تا نمونهٔ اولیه؛ با تصمیم‌هایی که با تحلیل سنجیده می‌شوند، نه فقط با سلیقه.',
+  },
+  {
+    icon: 'tabler:device-gamepad-2',
+    title: 'بازی‌وارسازی و یادگیری تعاملی',
+    text: 'تبدیل آموزش و تمرین به تجربه‌هایی که کاربر را درگیر می‌کنند.',
+  },
+  {
+    icon: 'tabler:brain',
+    title: 'هوش مصنوعی و مالی',
+    text: 'علاقه‌مند به کاربرد هوش مصنوعی و دانش مالی در ساخت ابزارهای آموزشی و تحلیلی.',
+  },
+];
+const homeCards = sections.some((x) => shown(x) && x.home);
+---
+
+<PageLayout metadata={metadata}>
+  <StructuredData slot="head" schema={[personSchema(), websiteSchema()]} />
+
+  <!-- ───── معرفی ───── -->
+  <section class="mx-auto max-w-5xl px-4 pt-8 pb-12 sm:px-6 md:pt-14 md:pb-16">
+    <div class="grid items-center gap-8 md:grid-cols-[1fr_auto] md:gap-14">
+      <div class="order-2 text-center md:order-1 md:text-start">
+        <p class="font-hand text-2xl text-muted md:text-3xl">سلام، من</p>
+        <h1 class="mt-1 font-display text-5xl text-heading md:text-6xl">{person.nameFa}</h1>
+        <p class="mt-4 text-xl font-medium text-primary md:text-2xl">{person.headline}</p>
+        <p class="mx-auto mt-4 max-w-xl text-lg text-muted text-pretty md:mx-0">
+          به بازی‌وارسازی، یادگیری تعاملی، هوش مصنوعی و مالی علاقه دارم. این سایت ویترین کارهای من است و هر چیزی که ساخته شود همین‌جا معرفی می‌شود.
+        </p>
+        <div class="mt-7 flex flex-wrap justify-center gap-3 md:justify-start">
+          <Button variant="primary" text="دربارهٔ من" icon="tabler:user" href={getPermalink('/about/')} />
+          <Button variant="secondary" text="تماس با من" icon="tabler:mail" href={getPermalink('/contact/')} />
+        </div>
+      </div>
+      <div class="order-1 mx-auto md:order-2">
+        <div class="relative">
+          <span class="absolute -bottom-3 -start-3 size-full rounded-control bg-gold" aria-hidden="true"></span>
+          <Image
+            src={avatar}
+            alt="پوریا باقرزاده"
+            widths={[224, 448]}
+            sizes="(min-width: 768px) 288px, 192px"
+            width={448}
+            height={448}
+            loading="eager"
+            fetchpriority="high"
+            class="relative size-48 rounded-full border-4 border-bg-page object-cover md:size-72"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── محورها ───── -->
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14" aria-labelledby="pillars">
+    <h2 id="pillars" class="mb-8 text-center text-2xl font-bold text-heading md:text-3xl">روی چه کارهایی تمرکز دارم</h2>
+    <ul class="grid gap-4 md:grid-cols-3">
+      {
+        pillars.map((p) => (
+          <li class="rounded-card border-card bg-surface p-6">
+            <span class="inline-flex size-12 items-center justify-center rounded-tile bg-primary text-on-primary">
+              <Icon name={p.icon} class="size-6" aria-hidden="true" />
+            </span>
+            <h3 class="mt-4 text-lg font-bold text-heading">{p.title}</h3>
+            <p class="mt-2 text-muted text-pretty">{p.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- ───── بخش‌های سایت (فقط وقتی دست‌کم یک بخش دارای محتوا هست) ───── -->
+  {
+    homeCards && (
+      <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14" aria-labelledby="sections">
+        <h2 id="sections" class="mb-8 text-center text-2xl font-bold text-heading md:text-3xl">آنچه اینجا خواهید یافت</h2>
+        <SectionCards only="home" />
+      </section>
+    )
+  }
+
+  <!-- ───── دعوت به تماس ───── -->
+  <section class="mx-auto max-w-5xl px-4 pt-6 pb-16 sm:px-6 md:pb-24">
+    <div class="rounded-card-lg bg-gold px-6 py-10 text-center text-on-gold md:px-12">
+      <h2 class="text-2xl font-bold md:text-3xl">ایده یا همکاری در ذهن دارید؟</h2>
+      <p class="mx-auto mt-3 max-w-xl text-pretty">راه‌های ارتباط با من در صفحهٔ تماس است؛ ایمیل، تلگرام یا اینستاگرام.</p>
+      <div class="mt-6 flex justify-center">
+        <Button variant="primary" text="رفتن به صفحهٔ تماس" icon="tabler:mail" href={getPermalink('/contact/')} />
+      </div>
+    </div>
+  </section>
+</PageLayout>

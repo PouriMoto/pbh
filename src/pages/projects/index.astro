@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import PageLayout from '~/layouts/PageLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import ProjectCard from '~/components/ProjectCard.astro';
+import ComingSoon from '~/components/ComingSoon.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { Icon } from 'astro-icon/components';
+import { breadcrumbSchema } from '~/lib/jsonld';
+import { bySlug, statusOf } from '~/config/sections';
+import { kindLabels } from '~/lib/format';
+import { getPermalink } from '~/lib/permalinks';
+
+const s = bySlug('projects')!;
+const items = (await getCollection('projects', (p) => p.data.published && p.data.showInPortfolio)).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.getTime() - a.data.date.getTime()
+);
+const soon = statusOf(s) === 'soon' || items.length === 0;
+const kinds = [...new Set(items.map((p) => p.data.kind))];
+const metadata = { title: s.title, description: s.description, ...(soon ? { robots: { index: false, follow: true } } : {}) };
+---
+
+<PageLayout metadata={metadata}>
+  <StructuredData slot="head" schema={breadcrumbSchema([{ name: 'خانه', path: '/' }, { name: s.title, path: '/projects/' }])} />
+  <PageHeader title={s.title} summary={s.summary} icon={s.icon} badge={soon ? 'به‌زودی' : undefined} crumbs={[{ text: 'خانه', href: getPermalink('/') }, { text: s.title }]} />
+  <div class="mx-auto max-w-5xl px-4 pb-16 sm:px-6 md:pb-24">
+    {
+      soon ? (
+        <ComingSoon section={s} />
+      ) : (
+        <>
+          {kinds.length > 1 && (
+            <nav aria-label="دسته‌ها" class="mb-6 flex flex-wrap gap-2 text-sm">
+              <a href={getPermalink('/projects/')} class="inline-flex items-center gap-1.5 rounded-control bg-primary px-4 py-2 text-on-primary" aria-current="page">
+                <Icon name="tabler:layout-grid" class="size-4" aria-hidden="true" />همه
+              </a>
+              {kinds.map((k) => (
+                <a href={getPermalink(`/projects/kind/${k}/`)} class="inline-flex items-center gap-1.5 rounded-control border-card px-4 py-2 hover:border-primary">
+                  <Icon name={(kindLabels[k] ?? kindLabels.other).icon} class="size-4" aria-hidden="true" />
+                  {(kindLabels[k] ?? kindLabels.other).label}
+                </a>
+              ))}
+            </nav>
+          )}
+          <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map((p) => <ProjectCard slug={p.id} {...p.data} />)}
+          </ul>
+        </>
+      )
+    }
+  </div>
+</PageLayout>

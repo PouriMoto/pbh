@@ -1,0 +1,43 @@
+# build output
+dist/
+.output/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# pnpm-specific files: pnpm is supported for local use (see .pnpmrc), but
+# package-lock.json is the tracked lockfile and npm is what CI, Docker and
+# the deploy targets run. Committing these would let the two trees diverge.
+pnpm-lock.yaml
+pnpm-workspace.yaml
+
+.astro
+# تولیدشده در build از Secrets
+src/config/admin-auth.json
+
+# مستندات و لاگ نشست‌ها فقط روی کامپیوتر شما می‌مانند
+/docs/
+
+# ساخته‌شده با `npm run tokens`؛ فقط برای dev و build، ثبت نمی‌شود
+public/brand/
+.env.local
+
+# Agent: نسخهٔ اصلی پیش‌نویس‌ها و پیشنهادهای موقت (فقط روی کامپیوتر شما)
+.agent/
+
+# demo: فهرست فایل‌های نمونه‌ای که موقتاً به src/content آمده‌اند
+.demo-manifest.json

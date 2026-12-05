@@ -1,0 +1,9 @@
+title: "پروژهٔ پنهان"
+summary: "این پروژه نباید در فهرست و صفحه‌ها ظاهر شود."
+kind: other
+date: 2026-10-22
+embed:
+  type: local
+  path: "index.html"
+showInPortfolio: false
+published: true

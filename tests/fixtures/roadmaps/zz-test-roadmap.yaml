@@ -1,0 +1,48 @@
+title: "مسیر آزمایشی طراحی محصول"
+summary: "یک مسیر آزمایشی برای بررسی چیدمان، وضعیت گره‌ها و پیوند با محتوا."
+icon: tabler:route
+date: 2026-10-26
+tags: ["آزمون"]
+published: true
+nodes:
+  - id: basics
+    title: "مبانی طراحی محصول"
+    summary: "نقطهٔ شروع؛ مفاهیم پایه برای ادامهٔ مسیر."
+    body: "این گره متن بلند آزمایشی دارد تا صفحهٔ گره ایندکس‌پذیر شود و بتوان بخش متن را دید.\n\nبند دوم متن آزمایشی."
+    links:
+      articles: ["zz-test-article"]
+      resources:
+        - label: "منبع بیرونی نمونه"
+          url: "https://example.org/resource"
+    children:
+      - id: vocabulary
+        title: "واژگان پایه"
+        kind: optional
+        status: planned
+      - id: history
+        title: "تاریخچهٔ کوتاه"
+        kind: alt
+        status: planned
+  - id: practice
+    title: "تمرین عملی"
+    summary: "تمرین با پروژهٔ کوچک."
+    links:
+      projects: ["zz-test-game"]
+    children:
+      - id: sketching
+        title: "طراحی سریع"
+        kind: optional
+        links:
+          articles: ["zz-test-draft"]
+      - id: testing
+        title: "آزمون با کاربر"
+        kind: core
+      - id: metrics
+        title: "سنجه‌ها"
+        kind: optional
+  - id: analysis
+    title: "تحلیل و تصمیم"
+    summary: "تبدیل داده به تصمیم محصولی."
+  - id: scale
+    title: "رشد و مقیاس"
+    status: planned

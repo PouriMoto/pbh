@@ -1,0 +1,28 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getPermalink } from '~/lib/permalinks';
+import { faNum } from '~/lib/format';
+
+export interface Props {
+  slug: string;
+  title: string;
+  summary: string;
+  icon?: string;
+  total: number;
+  published: number;
+  percent: number;
+}
+const { slug, title, summary, icon = 'tabler:route', total, published, percent } = Astro.props;
+---
+
+<li>
+  <a href={getPermalink(`/roadmaps/${slug}/`)} class="group flex h-full flex-col gap-3 rounded-card border-card bg-surface p-5 shadow-card transition hover:border-primary hover:shadow-pop">
+    <span class="inline-flex size-12 items-center justify-center rounded-tile bg-tint text-primary"><Icon name={icon} class="size-6" aria-hidden="true" /></span>
+    <h2 class="text-lg font-bold text-heading group-hover:text-primary">{title}</h2>
+    <p class="text-sm text-muted text-pretty">{summary}</p>
+    <div class="mt-auto pt-2">
+      <div class="h-2 overflow-hidden rounded-control bg-line" role="img" aria-label={`${percent} درصد موضوع‌ها محتوا دارند`}><div class="h-full bg-primary" style={`width:${percent}%`}></div></div>
+      <p class="mt-1.5 text-xs text-muted">{faNum(published)} از {faNum(total)} موضوع محتوا دارد</p>
+    </div>
+  </a>
+</li>
