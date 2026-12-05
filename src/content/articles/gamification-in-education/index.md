@@ -4,7 +4,7 @@ description: "راهنمای جامع بازی‌وارسازی در یادگی�
 date: 2026-11-30
 updated: 2026-12-06
 tags: ["نمونه", "بازی‌وارسازی", "یادگیری", "مطالعات بازی", "طراحی آموزشی"]
-cover: /articles/demo-article/Gamification_Taxonomy.png
+cover: /articles/gamification-in-education/Gamification_Taxonomy.png
 coverAlt: "طرح انتزاعی با دایره‌های هم‌مرکز روی زمینهٔ سبز و آبی، کاور مقالهٔ نمونه"
 related: []
 draft: false
@@ -51,7 +51,7 @@ flowchart TD
     D1 --> E
 ```
 
-![A gamification taxonomy for education](articles/demo-article/Gamification_Taxonomy.png)
+![A gamification taxonomy for education](/articles/gamification-in-education/Gamification_Taxonomy.png)
 
 تصویر بالا یک **تاکسونومی بازی‌وارسازی آموزشی** را نشان می‌دهد. پژوهشگران ۲۱ عنصر بازی را در پنج بُعد دسته‌بندی کرده‌اند. این چارچوب کمک می‌کند از دام «فقط امتیاز و نشان» خارج شویم و عناصری مثل روایت، کنترل بازیکن، بازخورد فوری، حل مسئلهٔ مشارکتی، چالش‌های فزاینده و پیوند اجتماعی را نیز در طراحی لحاظ کنیم.
 
