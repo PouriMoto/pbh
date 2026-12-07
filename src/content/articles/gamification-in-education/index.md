@@ -21,7 +21,7 @@ generatedBy: agent
 
 نکتهٔ کلیدی برای آموزش این است: بازی فقط «سرگرمی» نیست؛ نظامی از **قواعد، انتخاب، بازخورد، چالش و معنا**ست. وقتی این نظام را به موقعیت یادگیری منتقل می‌کنیم، در حال بازی‌وارسازی هستیم—نه صرفاً افزودن یک لایهٔ ظاهری از بازی. این تمایز، ستون فقرات مقالهٔ حاضر است.
 
-<iframe width="1024" height="576" src="https://www.youtube.com/embed/mOssYTimQwM?si=dU2DHcYAdXrb8-yV" title="YouTube video player" frameborder="1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/mOssYTimQwM?si=dU2DHcYAdXrb8-yV" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
 :::info دربارهٔ ویدیو
 سخنرانی اسکات هبرت با عنوان «قدرت بازی‌وارسازی در آموزش» (TEDxUAlberta، ۲۰۱۸) به «بحران مشارکت» در نظام آموزشی اشاره می‌کند: ساختارهای خشک، فقدان خودمختاری و ترس از شکست باعث می‌شود دانش‌آموزان از یادگیری فاصله بگیرند. هبرت راه‌حل را در بازی‌وارسازی می‌بیند: تبدیل کلاس به محیطی از مأموریت‌ها، روایت و انتخاب، که در آن شکست بخشی از فرایند است و معلم نقش تسهیل‌گر دارد، نه دروازه‌بان. او تأکید می‌کند که این کار صرفاً «بازی‌کردن» نیست؛ بازطراحی تجربهٔ یادگیری است. منتقدان اما هشدار می‌دهند که تأکید افراطی بر پاداش بیرونی می‌تواند به یادگیری سطحی بینجامد و برای دانش‌آموزانی که با فرهنگ بازی آشنا نیستند یا رقابت را اضطراب‌آور می‌یابند، ناعادلانه باشد.
